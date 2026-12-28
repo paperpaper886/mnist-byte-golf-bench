@@ -89,22 +89,32 @@ const golf = (() => {
     };
     const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length && i < b.length; i++) s += a[i] * b[i]; return s; };
     const slope = l => { const o = []; for (let i = 0; i + 2 < l.length; i++) o.push(l[i + 1] - l[i] + (l[i + 2] - l[i + 1])); return o; };
-    return X => {
+    // trace keeps the steps in between: the straightened image, its edges, 64 numbers, 10 scores
+    const trace = X => {
       const rows = Array.from({ length: 28 }, (_, i) => Array.from(X.slice(i * 28, i * 28 + 28)));
       const total = X.reduce((a, b) => a + b, 0);
-      if (!total) return 0;
+      if (!total) return null;
       const skew = dot(rows.map(l => dot(l, r)), r);
-      const Y = rows.map((l, i) => { const s = ((Math.floor(skew * r[i] / total) % 28) + 28) % 28; return l.slice(s).concat(l.slice(0, s)); });
+      const shifts = rows.map((_, i) => Math.floor(skew * r[i] / total));
+      const Y = rows.map((l, i) => { const s = ((shifts[i] % 28) + 28) % 28; return l.slice(s).concat(l.slice(0, s)); });
       const gx = Y.slice(1).map(slope); gx.push([]);
       const cols = Array.from({ length: 27 }, (_, c) => slope(Y.map(l => l[c + 1])));
       const gy = Array.from({ length: 26 }, (_, i) => cols.map(l => l[i]));
       const P = [mul(gx, gx), mul(gx, gy), mul(gy, gy)], F = [];
       const once = B.map(b => P.map(m => m.map(l => dot(l, b))));
       for (const b of B) for (const o of once) for (const l of o) F.push(dot(l, b));
-      let best = 0, top = -Infinity;
-      W.forEach((w, k) => { const s = dot(w, F); if (s > top) { top = s; best = k; } });
+      const scores = W.map(w => dot(w, F));
+      const edges = new Float64Array(784);
+      for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) edges[(y + 1) * 28 + x + 1] = Math.hypot(gx[y][x], gy[y][x]);
+      return { shifts, straight: Y.flat(), edges, numbers: F.slice(0, 64), scores };
+    };
+    const read = X => {
+      const t = trace(X); if (!t) return 0;
+      let best = 0; t.scores.forEach((s, k) => { if (s > t.scores[best]) best = k; });
       return best;
     };
+    read.trace = trace;
+    return read;
   };
   return { numpy, jelly };
 })();
