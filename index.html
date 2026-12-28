@@ -29,9 +29,18 @@ nav{display:flex;flex-wrap:wrap;gap:4px 24px}nav a{display:inline-flex;align-ite
 .b{display:inline-flex;align-items:center;justify-content:center;font:600 16px Rubik,Arial,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:0;cursor:pointer;background:#38243f;color:#fff;text-decoration:none}
 .b:hover{background:#523a5a;color:#fff}.b.soft{background:#f3ebf0;color:#38243f}.b.soft:hover{background:#e9dde5}.b[aria-pressed=true]{background:#38243f;color:#fff}.b:disabled{opacity:.6;cursor:progress}
 :is(a,button):focus-visible{outline:3px solid #ad3556;outline-offset:3px}
+.top{padding-block:20px 22px}.top .best{margin-top:12px}.gh{margin-left:auto}
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;align-items:center}.lead{display:flex;flex-direction:column;gap:20px}.lead h1{font-size:clamp(42px,5.6vw,78px)}.lead p{font-size:19px}
+.show{padding:22px 24px 18px;border-radius:32px;background:#fbf8fa;border:1px solid #eadfe6;box-shadow:0 8px 0 #eae1e7}
+.reel{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:15px 14px;padding-right:5px}
+.d{position:relative;aspect-ratio:1;border-radius:20%;background:#fff}.d i{position:absolute;inset:3% 15% 15% 3%;border-radius:20%;filter:invert(1);background:#000 url(t10k.png);background-size:10000% 10000%;image-rendering:pixelated}
+.d b{position:absolute;right:-7px;bottom:-7px;width:27px;height:27px;border-radius:28%;background:#f9e4a6;box-shadow:inset 0 -3px 0 rgba(56,36,63,.1),0 0 0 2px #fbf8fa;font:400 18px/26px "Bagel Fat One",sans-serif;text-align:center}.d b.no{background:#efa9b8}.d b.no,.k .no{outline:2px solid #38243f}.d b:empty{visibility:hidden}
+.tally{justify-content:space-between;margin-top:20px;flex-wrap:nowrap}.tally .row{gap:4px 18px;margin-top:4px;font-variant-numeric:tabular-nums}.tally strong{display:block;line-height:1.3}
 .best{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #38243f}
-.best>div{padding:16px 16px 4px 0}.best>div+div{padding-left:20px;border-left:1px solid #eee6eb}
-.best .num{font-size:clamp(44px,7vw,88px)}.best span{display:block;line-height:1.35}
+.best>div{display:flex;align-items:center;gap:16px;padding:14px 12px 4px 0;line-height:1.35}.best>div+div{padding-left:24px;border-left:1px solid #eee6eb}
+.best .num{font-size:clamp(44px,5.4vw,76px)}.best span{display:block}
+@media(min-width:1001px) and (max-width:1200px){.reel{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}.best>div{flex-direction:column;align-items:flex-start;gap:4px}}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:16px}
 .t th,.t td{padding:11px 10px;border-bottom:1px solid #eee6eb;text-align:right;font-weight:400;white-space:nowrap;background:#fff;transition:background-color .3s}
@@ -56,7 +65,7 @@ pre{margin:0;padding:22px;overflow:auto;max-height:430px;border-radius:20px;back
 .pic{width:100%;aspect-ratio:1;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #eadfe6}
 .w{width:56px;height:56px;border-radius:12px;filter:invert(1);background:#000 url(t10k.png);background-size:5600px;image-rendering:pixelated}
 canvas{image-rendering:pixelated}
-@media(max-width:600px){header,section,footer{padding-block:38px}nav{gap:0 16px}nav a{font-size:15px}.b.soft[aria-pressed]{padding:0 14px}.row{gap:10px}.swipe{display:block}.t .name{min-width:132px;max-width:148px}.t.heat :is(th,td):not(.name){padding-inline:0}.heat .name{width:132px;min-width:0}.plain tr{display:grid;grid-template-columns:minmax(0,1fr) 62px 86px}.plain td:last-child{grid-column:1/-1;padding-top:0}.plain :is(th,td):not(:last-child){border-bottom:0}.plain thead th:last-child{display:none}.plain thead tr{border-bottom:2px solid #38243f}.t th,.t td{padding-inline:7px}.t thead button,.t thead span{padding-inline:7px}dl>div{grid-template-columns:minmax(0,1fr)}.best>div+div{padding-left:12px}.best>div{padding-right:8px}.best span{font-size:15px}}
+@media(max-width:600px){header,section,footer{padding-block:38px}nav{gap:0 16px}nav a{font-size:15px}.b.soft[aria-pressed]{padding:0 14px}.row{gap:10px}.swipe{display:block}.t .name{min-width:132px;max-width:148px}.t.heat :is(th,td):not(.name){padding-inline:0}.heat .name{width:132px;min-width:0}.plain tr{display:grid;grid-template-columns:minmax(0,1fr) 62px 86px}.plain td:last-child{grid-column:1/-1;padding-top:0}.plain :is(th,td):not(:last-child){border-bottom:0}.plain thead th:last-child{display:none}.plain thead tr{border-bottom:2px solid #38243f}.t th,.t td{padding-inline:7px}.t thead button,.t thead span{padding-inline:7px}dl>div{grid-template-columns:minmax(0,1fr)}.best>div+div{padding-left:12px}.best>div{padding-right:8px;font-size:15px}.top{padding-block:12px 14px}.top nav{gap:0;justify-content:space-between}.gh,.wide,.best .small{display:none!important}.d b{width:23px;height:23px;right:-8px;bottom:-8px;font-size:15px;line-height:22px}.top .in{gap:18px}.lead{gap:14px}.lead p{font-size:17px}.show{padding:16px 16px 12px;border-radius:26px}.reel{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px}.tally{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.g,.c:hover,.c:focus-visible{animation:none}.c,.bar,.o,.q,.t td,.t th{transition:none}}
 </style>
 </head>
@@ -64,14 +73,17 @@ canvas{image-rendering:pixelated}
 <noscript><p style="margin:40px auto;padding:0 16px">This page needs JavaScript. The leaderboard is also in the <a href="https://github.com/paperpaper886/mnist-byte-golf-bench#leaderboard">repository</a>.</p></noscript>
 <div id="root"></div>
 <template id="page">
-<header style="padding-bottom: 20px"><div class="in">
-<div class="row" style="justify-content: space-between; gap: 18px 40px"><h1>MNIST byte golf bench</h1>
-<nav aria-label="Sections"><a href="#leaderboard">Leaderboard</a><a href="#external">External tests</a><a href="#rules">Rules</a><a href="#submit">Submit</a><a href="#inside">Look inside</a></nav></div>
-<p style="font-size: 19px">The smallest programs that read handwritten digits. Size counts the whole file, weights included, and every ranked score was rerun.</p>
-<div class="best" aria-label="Current records">
-<div><div class="num">128</div><span><strong>bytes at 95% or better</strong></span><span class="small">_Wolfino, Jelly, 96.66%</span></div>
-<div><div class="num">143</div><span><strong>bytes in Python</strong></span><span class="small">ajanraj25, PyLab, 95.31%</span></div>
-<div><div class="num">993</div><span><strong>bytes at 99% or better</strong></span><span class="small">Philleo-993, PyTorch, 99.25%</span></div>
+<header class="top"><div class="in">
+<nav aria-label="Sections"><a href="#leaderboard">Leaderboard</a><a href="#external">External<span class="wide">&nbsp;tests</span></a><a href="#rules">Rules</a><a href="#inside">Look inside</a><a class="gh" href="https://github.com/paperpaper886/mnist-byte-golf-bench">GitHub</a></nav>
+<div class="hero"><div class="lead"><h1>MNIST byte golf bench</h1>
+<p>The smallest programs that read handwritten digits. Size counts the whole file, weights included, and every ranked score was rerun.</p>
+<div class="row"><a class="b" href="#submit">Submit a program</a><a class="b soft" href="#taste">Draw it a digit</a></div></div>
+<div class="show"><div class="reel" ref="{{ reel }}" role="img" aria-label="Random test images, each with the answer of the 128-byte program"><sc-for list="{{ feed }}" as="t"><div class="d" title="{{ t.tip }}"><i style="background-position: {{ t.at }}; opacity: {{ t.o }}"></i><b class="{{ t.cls }}">{{ t.says }}</b></div></sc-for></div>
+<div class="row tally"><div><strong>The 128-byte program<span class="wide">, live on random test images</span></strong><div class="row small"><span class="k"><i style="background: #f9e4a6"></i>{{ right }} right</span><span class="k"><i class="no" style="background: #efa9b8"></i>{{ wrong }} wrong</span></div></div><button class="b soft" onClick="{{ hold }}">{{ held }}</button></div></div></div>
+<div class="best" role="group" aria-label="Current records">
+<div><div class="num">128</div><div><strong>bytes at 95% or better</strong><span class="small">_Wolfino, Jelly, 96.66%</span></div></div>
+<div><div class="num">143</div><div><strong>bytes in Python</strong><span class="small">ajanraj25, PyLab, 95.31%</span></div></div>
+<div><div class="num">993</div><div><strong>bytes at 99% or better</strong><span class="small">Philleo-993, PyTorch, 99.25%</span></div></div>
 </div>
 </div></header>
 
@@ -228,9 +240,10 @@ class Component extends DCLogic {
     this.S = S; this.J = J;
     this.E = [['128 _Wolfino', 9666, J], ['130 SolsticeEm73365', 9666, J], ['143 ajanraj25', 9531, N('ajanraj143')], ['147 ajanraj, printable', 9531, N('ajan_printable')], ['147 ajanraj, Mac search', 9529, N('ajan_mac')], ['147 SolsticeEm73365', 9526, N('solstice147')], ['147 arkeshbora1-hue', 9415, N('arkesh147')], ['149 ajanraj, add X', 9530, N('ajan_add_x', { addX: 1 })], ['151 MechovaVila', 9524, N('mechova151')], ['153 ajanraj, control bytes', 9541, N('ajan_tiny', { from: 7, mod: 1, add: 488 })], ['154 Miles Cranmer', 9511, N('cranmer154')]];
     this.who = [['Miles Cranmer, NumPy, 95.11%.', '27 Dec 09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '27 Dec 13:58'], ['ajanraj25, PyLab, 95.31%.', '27 Dec 16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '27 Dec 16:59'], ['_Wolfino, Jelly, 96.66%.', '27 Dec 17:30']];
-    this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 7 seconds', busy: false, copied: 'Copy bench.py' };
+    this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 7 seconds', busy: false, copied: 'Copy bench.py', feed: Array(matchMedia('(max-width: 600px)').matches ? 12 : 24).fill({}), right: 0, wrong: 0, still: this.calm() };
+    this.hold = () => this.setState({ still: !this.state.still });
     this.turn = 0; this.order = [1581, ...S.split]; this.set = {};
-    for (const k of ['pad', 'c1', 'c2', 'c3', 'code', 'tray', 'big', 'wallbox']) this.set[k] = el => { if (el) this[k] = el; };
+    for (const k of ['pad', 'c1', 'c2', 'c3', 'code', 'tray', 'big', 'wallbox', 'reel']) this.set[k] = el => { if (el) this[k] = el; };
     this.down = e => { const g = this.ink(); if (this.given) { this.clear(); this.given = false; } this.on = true; try { this.pad.setPointerCapture(e.pointerId); } catch (_) {} this.last = this.spot(e); this.line(g, [this.last[0] + 0.1, this.last[1]]); };
     this.move = e => { if (this.on) this.line(this.ink(), this.spot(e)); };
     this.up = () => { if (!this.on) return; this.on = false; this.taste(S.normalise(this.pad), 'Your digit, scaled and centred the way MNIST digits are.'); };
@@ -306,6 +319,20 @@ class Component extends DCLogic {
       return n => { const o = new Float64Array(784), a = ((n / 100) | 0) * 28, k = n % 100 * 28; for (let y = 0; y < 28; y++) for (let z = 0; z < 28; z++) o[y * 28 + z] = px[((a + y) * 2800 + k + z) * 4]; return o; };
     })().catch(e => { this.sheet = null; throw e; });
   }
+  // ---- the header: one tile at a time gets a new random test image, then the answer
+  async watch() {
+    let get; try { get = await this.images(); } catch (_) { return; }
+    const read = () => { const n = Math.random() * 1e4 | 0, says = this.J(get(n)); return { n, says, ok: says === +this.S.labels[n] }; };
+    const put = (at, list) => { const s = this.state, hits = list.filter(t => t.ok).length, feed = s.feed.slice(); feed.splice(at, list.length, ...list); this.setState({ feed, right: s.right + hits, wrong: s.wrong + list.length - hits }); };
+    const pop = (el, delay) => { if (!this.calm()) el.animate([{ transform: 'scale(.2) rotate(-14deg)' }, { transform: 'scale(1.2, .86)' }, { transform: 'scale(.94, 1.08)' }, { transform: 'none' }], { duration: 460, delay, fill: 'backwards', easing: 'ease-out' }); };
+    put(0, this.state.feed.map(read)); [...this.reel.children].forEach((d, i) => { pop(d.children[0], i * 28); pop(d.children[1], 260 + i * 28); });
+    let at = 0;
+    this.beat = setInterval(() => {
+      const b = this.reel.getBoundingClientRect(), s = this.state; if (s.still || s.busy || document.hidden || b.bottom < 0 || b.top > innerHeight) return;
+      const i = at++ % s.feed.length, d = this.reel.children[i], t = read(), feed = s.feed.slice(); feed[i] = { n: t.n };
+      this.setState({ feed }); pop(d.children[0], 0); setTimeout(() => { put(i, [t]); pop(d.children[1], 0); }, 380);
+    }, 900);
+  }
   async race() {
     if (this.state.busy) return;
     this.setState({ busy: true, done: 0, status: 'Loading the test images' });
@@ -323,7 +350,7 @@ class Component extends DCLogic {
     this.setState({ busy: false });
   }
   componentDidMount() {
-    this.clear(); this.hard(); this.told = false;
+    this.clear(); this.hard(); this.watch(); this.told = false;
     // headings, bars and the digit wall move as they come into view; everything is already visible without it
     this.eye = new IntersectionObserver(seen => seen.forEach(({ isIntersecting, target: el }) => {
       if (!isIntersecting) return; this.eye.unobserve(el); if (this.calm()) return;
@@ -335,7 +362,7 @@ class Component extends DCLogic {
     document.querySelectorAll('#root h2, #root .grow').forEach(el => this.eye.observe(el)); this.eye.observe(this.wallbox); this.eye.observe(this.tray);
     this.idle = setInterval(() => { const b = this.tray.getBoundingClientRect(); if (!document.hidden && b.bottom > 0 && b.top < innerHeight) this.wave(Math.random() * this.S.records[this.state.rec].length | 0, 0.45); }, 6500);
   }
-  componentWillUnmount() { this.halt(); clearInterval(this.idle); this.eye.disconnect(); this.reading = this.count = null; }
+  componentWillUnmount() { this.halt(); clearInterval(this.idle); clearInterval(this.beat); this.eye.disconnect(); this.reading = this.count = null; }
   renderVals() {
     const s = this.state, S = this.S, R = S.records[s.rec], n = R.length, w = R.filter(b => b[2]).length, show = c => c === '\n' || c === '¶' ? '↵' : c === ' ' ? '␣' : c;
     const cubes = R.map((b, i) => ({ glyph: show(b[0]), bg: b[2] ? '#efa9b8' : '#f9e4a6', label: 'Byte ' + (i + 1) + ', ' + (b[2] ? 'weight' : 'code'), look: () => { if (this.state.cube !== i) this.setState({ cube: i }); }, pick: () => { this.setState({ cube: i }); this.wave(i, 1); } }));
@@ -357,6 +384,8 @@ class Component extends DCLogic {
     return {
       ...this.set, down: this.down, move: this.move, up: this.up, wipe: this.wipe, hard: this.hard, rerun: this.rerun, copy: this.copy, heat, kinds: S.kinds.map(name => ({ name: name === 'Brightness' ? 'Bright' : name })), rows, by, mark, sort: this.sort,
       filters: [['all', 'All'], ['python', 'Python'], ['jelly', 'Jelly'], ['best', '99% and up']].map(f => ({ name: f[1], on: String(s.show === f[0]), go: () => this.setState({ show: f[0] }) })),
+      feed: s.feed.map(({ n, says, ok }) => ({ at: n === undefined ? '0 0' : n % 100 / 0.99 + '% ' + (n / 100 | 0) / 0.99 + '%', o: n === undefined ? 0 : 1, says: says ?? '', cls: ok === false ? 'no' : '', tip: says === undefined ? '' : 'Test image ' + n + ': read as ' + says + ', labelled ' + S.labels[n] })),
+      right: s.right, wrong: s.wrong, hold: this.hold, held: s.still ? 'Play' : 'Pause',
       replay: this.replay, size: s.size, load: Array.from({ length: 50 }, (_, i) => ({ bg: s.done >= (i + 1) * 200 ? '#efa9b8' : '#f3ebf0', tf: s.done >= (i + 1) * 200 ? 'none' : 'scale(.7)' })),
       cubes, eaten: Array.from({ length: 154 - n }, (_, i) => ({ wait: (i % 26) * 22 + 'ms' })), about: s.about, status: s.status, busy: s.busy, copied: s.copied,
       steps: this.who.map((q, i) => ({ size: S.records[i].length, when: q[1], on: i === s.rec, bg: i === s.rec ? '#38243f' : '#f3ebf0', ink: i === s.rec ? '#ffffff' : '#38243f', go: () => { this.halt(); this.go(i, 400); this.wave(0, 0.8); } })),
