@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MNIST byte golf</title>
+<meta name="description" content="The smallest MNIST digit classifiers, counted in bytes. Every score rerun, with a button to rerun them in your browser.">
+<link rel="canonical" href="https://paperpaper886.github.io/mnist-byte-golf/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://paperpaper886.github.io/mnist-byte-golf/">
+<meta property="og:title" content="MNIST byte golf: 128 bytes to beat"><meta property="og:description" content="The smallest MNIST digit classifiers, counted in bytes. Every score rerun, with a button to rerun them in your browser.">
+<meta property="og:image" content="https://paperpaper886.github.io/mnist-byte-golf/card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1310);--ink:light-dark(#10231a,#e8f1eb);--soft:light-dark(#4b5f55,#a3b5ab);--line:light-dark(#d5dfd9,#26352e);--tint:light-dark(#eef5f0,#13201a);--grass:#0b5a38;--mark:light-dark(#0b6b42,#5cc592);--flag:light-dark(#d21f2b,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.tint{background:var(--tint)}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.12;font-weight:800;margin:0 0 10px}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.hero{background:var(--grass);color:#fff}.hero p{font-size:18px}
+#race{display:block;width:100%;height:clamp(300px,40vw,400px);font:600 14px Archivo,Arial,sans-serif;margin-top:8px}
+.note{font-size:14px;color:var(--soft)}.hero .note{color:#d3e6da;font-size:14px;margin:6px 0 0}
+button{font:600 16px Archivo,Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-size:14px;padding-block:0;vertical-align:bottom}
+th button{border:0;padding:0;font-size:14px;color:inherit;text-align:inherit}th[aria-sort] button{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+td b{font-size:19px;font-weight:800}td:first-child a{font-weight:600}td small{display:block;font-size:13px;color:var(--soft)}
+tr.top{background:var(--tint)}tr.top td:nth-child(3) b{color:var(--flag)}
+progress{flex:1 1 140px;max-width:300px;height:10px;accent-color:var(--mark)}
+.dots{margin-top:18px}.dots div{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 62px;gap:12px;align-items:center;min-height:32px;font-size:15px}
+.dots i{position:relative;height:32px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.dots u{position:absolute;top:14px;height:4px;border-radius:2px;background:var(--mark);opacity:.45}
+.dots s{position:absolute;top:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mark)}
+.dots .j u,.dots .j s{background:var(--flag)}.dots .j s{border-radius:1px;transform:rotate(45deg)}
+.dots b{text-align:right;font-variant-numeric:tabular-nums}
+.dots .ax{min-height:20px;font-size:13px;color:var(--soft)}.dots .ax i{background:none;height:20px}.dots .ax span{position:absolute;transform:translateX(-50%)}
+.pad{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
+#ink{width:100%;max-width:300px;aspect-ratio:1;background:#000;border-radius:8px;touch-action:none;cursor:crosshair;display:block;margin-bottom:12px}
+.calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1px}
+.calls div{box-shadow:0 0 0 1px var(--line);padding:10px 12px;font-size:14px;line-height:1.3}.calls b{display:block;font-size:44px;line-height:1.05;font-weight:800}.calls .odd b{color:var(--flag)}
+.hard{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px 6px}
+.hard div{text-align:center;font-size:14px;font-weight:600}.hard i{display:block;width:56px;height:56px;margin:0 auto 2px;background:#000 url(t10k.png);background-size:5600px;image-rendering:pixelated}
+ul{padding-left:20px;margin:0;max-width:72ch}li{margin:0 0 9px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+pre{overflow-x:auto;background:#0c1f16;color:#e6f3ea;padding:16px;border-radius:8px;font:13.5px/1.55 "Spline Sans Mono",ui-monospace,Menlo,monospace;margin:0;max-height:520px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pad{grid-template-columns:minmax(0,1fr)}.dots div{grid-template-columns:104px minmax(0,1fr) 54px;gap:8px;font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding:10px 8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 9em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:8.5em;margin-left:-9em;color:var(--soft);font-size:14px}.stack td small{display:inline;margin-left:6px}.stack td b{font-size:17px}}
+</style></head><body>
+
+<header class="band hero"><div class="in">
+<h1>MNIST byte golf: 128 bytes to beat</h1>
+<p>On 27 December 2026 Miles Cranmer posted a program that reads 95% of handwritten test digits in 154 bytes, weights included. Eight hours later the record was 128 bytes and 96.66%. Every score in the table below was measured again for this page.</p>
+<svg id="race" role="img" aria-label="Step chart of the smallest rerun program scoring at least 95%: 154 bytes at the start, 147 after 4.7 hours, 143 after 7.5, 130 after 7.7 and 128 after 8.2 hours. Later claims of 89 and 88 bytes have no code that could be found."></svg>
+<p class="note">Bytes, by hours since the first post. Solid marks were rerun. Hollow marks are claims whose code we could not find.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Scorecard</h2>
+<p>All sizes count the whole file, imports and weights included, but not Python, NumPy or the Jelly interpreter. Select a column heading to sort.</p>
+<div class="row"><button class="go" id="run">Rerun on 10,000 test images</button><progress id="bar" max="10000" value="0" hidden></progress><span id="state" class="note" role="status">Runs JavaScript ports in your browser. Takes a few seconds.</span></div>
+<table class="stack" id="card"><thead><tr></tr></thead><tbody></tbody></table>
+<p class="note" style="margin-top:14px">Shifted: the test images moved by one pixel up, down, left and right, averaged. The Jelly scores for train and shifted come from the JavaScript port, which gives the same answer as the Jelly interpreter on all 10,000 test images. Philleo-993 is not rerun in the browser.</p>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>The NumPy entries got shorter, not measurably better</h2>
+<p>Bars show the 95% interval for each test score. Seven NumPy entries score above Cranmer’s original, but none by more than chance could explain (paired McNemar tests, every p above 0.1). The Jelly program does: it gets 316 images right that the original misses, and loses 161.</p>
+<div class="dots" id="dots"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Draw a digit and see who reads it</h2>
+<div class="pad"><div><canvas id="ink" width="280" height="280" aria-label="Drawing pad"></canvas>
+<div class="row"><button id="wipe">Clear</button><button id="split">One they disagree on</button></div></div>
+<div><div class="calls" id="calls" aria-live="polite"></div><p class="note" id="truth" style="margin-top:12px"></p></div></div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>86 test digits fool every program up to 154 bytes</h2>
+<p>The number under each image is its official label. The 993-byte network reads 71 of them correctly.</p>
+<div class="hard" id="hard"></div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Claims not on the card</h2>
+<p>These need code, or a rerun, before they can be ranked.</p>
+<ul>
+<li><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a>: 89 bytes at 95.28%, and 128 bytes at 97.18%. The post has no code. A <a href="https://x.com/SolsticeEm73365/status/2137429063362883833">later reply</a> says 88 bytes in Jelly.</li>
+<li><a href="https://x.com/pmarreck/status/2137345226050084890">pmarreck</a>: 153 bytes of x86-64 machine code with no dependencies. The post gives a download but no accuracy.</li>
+<li><a href="https://github.com/lillycham/mnist-golf">lillycham</a>: x86-64 machine code from 10 bytes at 20.9% to 600 bytes at 95.1%. The code is public. We did not run it.</li>
+<li><a href="https://x.com/Alfredosint/status/2137357603495870944">Alfredosint</a>: 63 bytes at 82%, below the 95% line.</li>
+</ul></div>
+<div><h2>Rules used here</h2>
+<ul>
+<li>The program finds one 28 × 28 image in <code>X</code> and leaves a digit in <code>p</code>. In Jelly, the image is the argument and the digit is the output.</li>
+<li>Size is the file’s length in bytes with no final newline. Jelly is counted in its own one-byte code page.</li>
+<li>To hold the record, a program needs at least 95% on the 10,000 test images and public code that someone else has run.</li>
+<li>Choose weights on the training images only. The table shows both scores, but it cannot prove how weights were chosen. The ajanraj repository says its finalists were compared on the test set.</li>
+<li>A golf language has short built-in names for common steps, so compare Jelly with Jelly and NumPy with NumPy.</li>
+</ul></div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>Score your own entry</h2>
+<p>Save this as <code>bench.py</code> and run <code>python bench.py entry.py</code> with 64-bit NumPy. It prints bytes, train, test and shifted scores. It executes the entry, so read other people’s files first.</p>
+<div class="row"><button id="copy">Copy bench.py</button><span id="copied" class="note" role="status"></span></div>
+<pre><code id="src"># python bench.py entry.py
+# entry.py finds one 28 x 28 uint8 image in X and leaves its digit in p.
+import gzip, sys, urllib.request
+import numpy as np
+
+def get(name, skip):
+    url = "https://storage.googleapis.com/cvdf-datasets/mnist/" + name + ".gz"
+    return np.frombuffer(gzip.decompress(urllib.request.urlopen(url).read()), np.uint8, offset=skip)
+
+def shift(x, dy, dx):
+    return np.pad(x, 1)[1 - dy:29 - dy, 1 - dx:29 - dx]
+
+def score(images, labels):
+    env, right = {}, 0
+    for x, y in zip(images, labels):
+        env["X"] = x
+        exec(code, env)
+        right += int(env["p"]) == y
+    return f"{right:,} of {len(labels):,} = {right / len(labels):.2%}"
+
+source = open(sys.argv[1], "rb").read()
+code = compile(source, sys.argv[1], "exec")
+train_x, train_y = get("train-images-idx3-ubyte", 16).reshape(-1, 28, 28), get("train-labels-idx1-ubyte", 8)
+test_x, test_y = get("t10k-images-idx3-ubyte", 16).reshape(-1, 28, 28), get("t10k-labels-idx1-ubyte", 8)
+moves = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+
+print("bytes  ", len(source))
+print("train  ", score(train_x, train_y))
+print("test   ", score(test_x, test_y))
+print("shifted", score([shift(x, *m) for m in moves for x in test_x], np.tile(test_y, 4)))</code></pre>
+</div></section>
+</main>
+
+<footer class="band hero"><div class="in"><p class="note" style="margin:0;max-width:90ch">Unofficial, and not affiliated with any entrant. Measured on 28 December 2026 with NumPy 2.0.2, PyTorch 2.8.0 and the Jelly interpreter from GitHub. Programs belong to their authors, linked in the table. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0.</p></div></footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), X_ = 'https://x.com/', G_ = 'https://github.com/';
+const seeds = {"cranmer154": "+0GZe1hI-YUmra./_J&UyWxx=xq3f+2_e|#p&fw&0 &SsG-R.b%]Ho@9P", "solstice147": " u (:&hIWY!Wra./QZK1I-ffSx{3*}skoQS+&zwO0z&SsG}].b%Sv~", "mechova151": "+G0Z1ehI-YUmra./_J&Uy*MM=xq3f+2_e|#p&fw&0@&SsG-R.b%]Ho@9Pf", "ajanraj143": " u@(:&hIWY!Wra./QZK1I-ffSx{3*}skoQS+&zwO0z&SsG}].b%Sv~", "ajan_tiny": "&eKA@Q\u0011`o\u0010\u001f\u0007f\u0018\u0002Z\t4^\u001fN\u000b9m4*\u0016ERC\u0003f\u007fhCvQ9\u000bZ1d@;\u0017U\b>l\u0019[\u001d-B", "ajan_mac": "@ u(?-h!WYUbra.'QZK1IIffSx{3*}skoQS+&zw;0z&Ss7OM.b%R!o", "ajan_add_x": " u (:&hIWY!Wra./QZK1I-ffSx{3*}skoQS+&zwO0z&SsG}].b%Sv~", "ajan_printable": " u@(:&hIWY!Wra./QZK1I-ffSx{3*}skoQS+&zwO0z&SsG}].b%Sv~", "arkesh147": "+0GtYFhI-9JSra.$_0&!yWxxSxqEf+2^kQTG&fwegz&SsGT1.b%]Ho"}, idx = [158, 231, 123, 122, 44, 86, 64, 122, 90, 248, 83, 173, 156, 242, 96, 49, 93, 37, 200, 164, 87, 244, 211, 14, 239, 243, 249, 246, 40, 124, 43, 151, 246, 61, 171, 50, 128, 26, 15, 124, 188, 41, 243, 59, 116, 149, 13, 116, 247, 112, 220, 116, 16, 242, 151, 202, 179, 121, 28, 153, 23, 20, 93, 50], labels = '7210414959069015973496654074013134727121174235124463556041957893746430702917329776278473613693141769605499219487397444925476790585665781016467317182029955156034465465451447232718181850892501110903164236111395294593903655722712841733887922415987230442419577282685779181803019941821297592641582920400284712402743300319652592930420711215339786561381051315561851794622506563720885411403376162192861952544283824503177579719214292049148184598837600302664933323912680566638827589618412591975408991052378940639521313657422632654897130383193446421825488400232770874479690980460635483393337808217065438096380996868578602402231975108462679329822927359180205213767125803724091867743491951739769137833672858511443107707944855408210845040617326726931462542062173410543117499484024511647194241553831456894153803251283440883317359632613607217142421796112481774807313107703552766928352256082928888749306632132293005781446029147473988471212232323917403558632676632781175649513347891169144540622315120381267162390122089902519781041796426813754418138125806211715346950922482172494403922338357358124464951069595973803713678597969637445354787807688733195273511214747545408369602744446647934558737270241166928720150917060868180337236216113790805402872984095851213174572098862541921587024436882405044793415973588053366016035441291469939844313188794887971456052221552496277221128372417176782731758262256509243397668041582918067210552022024980994654918349912281964094838602519629409606254238455038535865763396112904336957377787983072794549321402375788501148390006623784779241452499184098487707886048824766647188236300376979954336123733203384363502090746935196145450595212919940845292121736884919857511865244323568862310589296704871741097200917878472046031133967415308739693502745175808815030314037271807043198771499321790203376923377007529874426619682908311635111312302013557489696836685142445119024957188569871167632208925108195796906155838265074613473234252717264157860182577693584240883492758656086736494663241014629110639565658464391341917119354073617553301575865104234679818492862700675860937135433556302342309947284706285285730823282557646848274520394672561123678764894863831062256958141784618431280859142027090257679426244804458068985690487134580913369871057175279185249472234919217944167278819711753351376138759900288237130344389239711704965917020046707146454991795338236221111169843716450474240701988600496822384822175440439731012592101891683893628322104292437915249038536094625027466866869172599072767065247209922944233217076413874592518737155091406336049751689557938381535055386777370590255317786593895379170037258186295757862514845830627332107340393289038076547390862561004401232778525769141642435439501538919795527460111044763004306196138125627360197668929583100766216931869060006359345585304029682312115698066553862145437850935110447017016145665784472537077964285783958998628923611893407964141349314774729308884044152834952815379425635935931953069840492901031658153303559287049197755209186239621913550383376601406981299597378013046102584411546606926271794003822316057792679786884684128139403732337340620815354171575732273737854525653674171523631426743806216539193218446586977869739405464123002665708647907342188592718882760127108360536287014211444471629900188434206161222123781002166016251748214383994834727570433267600677055810702815088032772647555292846865008761711274007763864209405782747113662919483695962467706694835349005250711167679664143112241087634006330717113109975414895351982339901029393362498374047849899759282202238468682467933943144705960444461233645968565864186528455477078223701807198755917549122166711407424064769534650188283578085711013785071101145276230285969721364182405102264439616579202601435288088909676393477749064842728100783331376131665747595849916501370348220251514889121351094483259766200058715238518204996233564809283675729491286070911675991959250410890898942579898099689959851033521650281562302264355172169199551622867146040332236898538545205632839957946713736609019928801697534749943631176918411994368160413774951001162198403649071657525185470670258104571851900607318397008959832729721137531982228857389886823975629288168879180172075190209862393802111142972511219991020211464154977156222806961977148534349750748815395976903639822128685539492515144144359122330290099609328419972799595118351953549593190975492010514933615252209266012030255795508950325908845884548549221268870366438872200939919866426928545799921834078393465623926006128798204775056467430750742089942467876941373088769392292183296840128452781130357031936317730848265297390996429721167475968214457613259936114697215146381103168490730290666367728608302983253880019513960141712379749939282718091017796999216135719764576699636298122552372101045282835178112978403078847785849813803179551657493547120816073473960864877938697234021835572467283087890844585663093768934958912886813790114708174571211396212807669370528054384662795132436194476541992780136134111560707232522949812161278000822922799275134941856283128499370772324039984106096861198923559421943960406012347890123478901234567898347863409719384730914546206211117247529458429700751176668227740242189610596980308396301234567012345678901234567854874773988315827421545586444187551891363322699655338165681976837470900379302010104010479626229901234567890123456789012345678980566080237947191714004175713331697430252608943548159064363381475722001779598968823612989526248465015678901234567890123456789742090158802784461045394205013291601180477636073542418356706712581938287671462930123456701234501289140950807711293672381298871711034264742749106855535974859693038918160012345678901234567890123456789353293214552321397212891887810077875061574612507990384481865900037164266045413863995937856476220940123456789012356012345687132807599609413212383265682748180539419219679046173872965839057161093344062542346002014567890123456780123456789871375280759909115886321832656741053192196046173872965835716109625423446002012345678901234567890123456789865068941953048914055215407601706895179860817713231420078464938472563696322469025513397872257982131301234567890123456789012345678912653070414367231212960130275762919060602061584301544857578348852971381075969477993443862012345678901234567890123456789083955268491712359691112956812077582989046713456036870427475434281512025643000335706488634699827710123456789012345678012345678217250802788360276612887747737454338411974373302556635259984106096885611989235594219392060400123478901237890123478973031876402683281207104458062315185940758838926253173919960392814352925895012456012345671234510456634428106497233920933915237784024024780706932860575108167297958626281750113849186890123456789012347890178998984177337666190176321713917684143696144724401234567890123456901234781351772148344397412359160100287114047368037406926586904061920951376930220123456789012345678901234567892172508027883060276612887747737454338454119743733025563152599841060968856119892355942194913920604060123456789012345678901234567893807107556901008343150095349376924572649494122581329438221286516721393875707488506637699484106601234567890123456789012345678974040179514289437824433699586706826393286174889033905294103758778297126425236650028161043161901456789123456701234567898400724386632633014780319019127013829276559982913234319093687010582770123456789012345678901234567891748156572863386540917291513223064376904814061269223551077962947023400888513749889098902656747541353123456123460124567817241414968453784335670616870150850158423976919067123924553753182230294970274992598386700123456789012345678901234567890072655378666643883019054191270138292742655991157682943190936870105827701234567890123458901234567892121399853707757994703415814841866460553357259692621208383087495097004609162768352183861021401234567890123456789012345678976476234878698322848565020112968210652975393718381955011982604503186759930314404901235678012356789012356789970901588093278461049420501693291601187763607241706712581828768716293012345678901234567890123456789895703168415642781343472050192323557849971190783486380962101062389072345528546667918215347940001234567890123456789012345690131512492468011926687429702103601234567890123456789012345678986597023438515230121326530727464059989531747654006620637744392896095388714048523901915174862168801234789012346789012347891453309543084670771691362382389588717110342647427429279210653485969063081600123456701234789012347251643990971643620986570017432413764777984382835805471317962091733916439821864155650123456789012345678901234567896970234385130121320726405998953174700666374289871404852390191517612168012345678901234567801235678104566344281064972920933915231673784024024780706932486057510816729795652628175573501138494518689012345678901234567890123456789353293214552321397212891887810067787506157461250799034484186590003716460454138639959378564762209401234567890123456789012345678964264755472939382095601065353800341530830627817138542097674162671980694996237192253780123478901234789017898926135482643459203949738744985826623132731901135078151460049166907611012347234567012786397193961724457001668277242161069839630123456789012345678901234567891689901244374440387582175385251162138642625502806817919267668749213305580379702791780353601234567890123456789012347896426478929393001042635303415308306178092671969499671253780124567890134567801347897551997100597172236832006175862948871087758534611550723641241542048619025693636012345678901234567890123567810957518690419384470192878259606553339811061006211327788784602070368715993724943622532559417201234567890123456789012345678910127534400696657234491407957231440996183373988477621987887223933550795651411282615012345678901234567890123456788060023794719171400175713331697130260894354815906638147520017896882361295201234567890123456789012345678974614099378475853220586038103047492957171665628764995374304661132100123478901234567801234789083955268417123569111212077582986734687042775434281510233570686399827710178901234567801234789786419384470192878260653339140610062117784607036871524943641726501234567890123456', missed = [92, 115, 247, 320, 321, 582, 659, 898, 924, 1014, 1039, 1068, 1181, 1191, 1226, 1247, 1283, 1299, 1530, 1754, 1790, 1955, 2109, 2118, 2135, 2182, 2186, 2189, 2266, 2293, 2387, 2406, 2414, 2462, 2730, 2778, 2823, 2927, 2995, 3030, 3073, 3136, 3503, 3520, 3573, 3597, 3664, 3716, 3767, 3780, 3796, 3808, 3838, 3906, 3926, 4224, 4500, 4575, 4739, 4807, 4814, 4874, 5654, 5888, 5906, 6071, 6081, 6091, 6172, 6505, 6569, 6651, 6895, 7849, 8094, 9009, 9015, 9019, 9024, 9729, 9811, 9875, 9879, 9891, 9892, 9982];
+const N = s => golf.numpy(seeds[s]), J = golf.jelly(idx);
+// name, link, language, bytes, right of 10,000 test, right of 60,000 train, right of 40,000 shifted, port, note
+const E = [
+ ['_Wolfino', X_+'_Wolfino/status/2137360517400588661', 'Jelly', 128, 9666, 58060, 37773, J, 'Same weights as the 130'],
+ ['SolsticeEm73365', X_+'SolsticeEm73365/status/2137352725448818863', 'Jelly', 130, 9666, 58060, 37773, J, ''],
+ ['ajanraj25', X_+'ajanraj25/status/2137349217542668606', 'PyLab', 143, 9531, 56703, 37101, N('ajanraj143'), 'Same weights as its 147'],
+ ['SolsticeEm73365', X_+'SolsticeEm73365/status/2137307196853739661', 'NumPy', 147, 9526, 56687, 37067, N('solstice147'), ''],
+ ['ajanraj, printable', G_+'ajanraj/mnist', 'NumPy', 147, 9531, 56703, 37101, N('ajan_printable'), 'Also posted by JanHlavsa_JH'],
+ ['ajanraj, Mac search', G_+'ajanraj/mnist', 'NumPy', 147, 9529, 56719, 37201, N('ajan_mac'), ''],
+ ['arkeshbora1-hue', G_+'arkeshbora1-hue/mnist-154-bytes', 'NumPy', 147, 9415, 56277, 36616, N('arkesh147'), 'Under the 95% line'],
+ ['ajanraj, add X', G_+'ajanraj/mnist', 'NumPy', 149, 9530, 56707, 37088, golf.numpy(seeds.ajan_add_x, {addX: 1}), ''],
+ ['MechovaVila', X_+'MechovaVila/status/2137325525714759845', 'PyLab', 151, 9524, 56791, 36975, N('mechova151'), ''],
+ ['ajanraj, control bytes', G_+'ajanraj/mnist', 'NumPy', 153, 9541, 56988, 37155, golf.numpy(seeds.ajan_tiny, {from: 7, mod: 1, add: 488}), 'Not printable text'],
+ ['Miles Cranmer', X_+'MilesCranmer/status/2137236204248764563', 'NumPy', 154, 9511, 56731, 36936, N('cranmer154'), 'The original'],
+ ['Philleo-993', G_+'jphilleo/mnist-golf-1000', 'PyTorch, gzip', 993, 9925, 59596, 39633, null, 'Smallest here above 99%'],
+].map(([name, url, lang, size, test, train, shift, port, note]) => ({name, url, lang, size, test, train, shift, port, note}));
+const pc = (a, n) => (100 * a / n).toFixed(2) + '%';
+
+// ---- race chart
+const race = $('race'), steps = [[0,154,'Miles Cranmer, 95.11%'],[4.70,147,'SolsticeEm73365, 95.26%'],[7.48,143,'ajanraj25, 95.31%'],[7.72,130,'SolsticeEm73365, 96.66%'],[8.23,128,'_Wolfino, 96.66%']];
+const drawRace = () => {
+  const w = race.clientWidth, h = race.clientHeight, L = 34, R = 14, T = 30, B = 26, small = w < 640;
+  const x = v => L + (w - L - R) * v / 13.4, y = v => T + (h - T - B) * (160 - v) / 80;
+  let s = '';
+  for (const v of [160,140,120,100,80]) s += `<path d="M${L} ${y(v)}H${w-R}" stroke="#fff" stroke-opacity=".17"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end" fill="#cfe5d8" font-weight="400" font-size="13">${v}</text>`;
+  for (const v of [0,3,6,9,12]) s += `<text x="${x(v)}" y="${h-5}" text-anchor="${v?'middle':'start'}" fill="#cfe5d8" font-weight="400" font-size="13">${v} h</text>`;
+  let d = `M${x(0)} ${y(154)}`;
+  steps.slice(1).forEach(([t, b]) => d += `H${x(t)}V${y(b)}`);
+  s += `<path d="${d}H${w-R}V${y(80)}H${x(0)}Z" fill="#fff" fill-opacity=".07"/><path d="${d}H${w-R}" fill="none" stroke="#fff" stroke-width="3"/>`;
+  steps.forEach(([t, b, full], i) => {
+    const who = w < 900 && i && i < 4 ? full.split(',')[0] : full;
+    const last = i === 4, end = i > 0 && !last, px = x(t), py = y(b);
+    s += `<circle cx="${px}" cy="${py}" r="${last?0:6}" fill="#fff" stroke="#0b5a38" stroke-width="2"><title>${b} bytes, ${who}</title></circle>`;
+    if (last) s += `<path d="M${px} ${py}V${py-74}" stroke="#fff" stroke-width="3"/><path d="M${px+1} ${py-74}l${small?38:52} 15-${small?38:52} 15z" fill="#ff4b4b"/><ellipse cx="${px}" cy="${py}" rx="9" ry="4" fill="#062b1b"/>`;
+    const tx = end ? px - 12 : last ? px + 14 : px, ty = i === 0 ? py - 12 : end ? py + (i === 3 ? 6 : 21) : py + 24;
+    s += `<text x="${tx}" y="${ty}" text-anchor="${end?'end':'start'}" fill="#fff"><tspan font-weight="800" font-size="${last?24:17}">${b}</tspan>${small && !last && i ? '' : `<tspan dx="7" font-weight="400" ${small && last ? `x="${tx}" dy="18" dx="0"` : ''}>${who}</tspan>`}</text>`;
+  });
+  for (const [t, b, n] of [[12.09,89,'89 claimed'],[12.77,88,'']]) s += `<circle cx="${x(t)}" cy="${y(b)}" r="6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"><title>${b} bytes, claimed</title></circle>`;
+  s += `<text x="${x(12.09)-13}" y="${y(89)+5}" text-anchor="end" fill="#fff" font-weight="400"><tspan font-weight="800" font-size="17">89, 88</tspan><tspan dx="7">claimed</tspan></text>`;
+  race.innerHTML = s;
+};
+const ro = new ResizeObserver(drawRace); ro.observe(race);
+
+// ---- scorecard
+const cols = [['Program','name'],['Language','lang'],['Bytes','size'],['Test','test'],['Train','train'],['Shifted','shift'],['In your browser','live']];
+let sort = 'size', live = null;
+const card = () => {
+  $('card').tHead.rows[0].innerHTML = cols.map(([t, k]) => `<th scope="col" ${k===sort?`aria-sort="${/size|name|lang/.test(k)?'ascending':'descending'}"`:''}>${k==='live'?t:`<button data-k="${k}">${t}</button>`}</th>`).join('');
+  const rows = [...E].sort((a, b) => /name|lang/.test(sort) ? a[sort].localeCompare(b[sort]) : sort === 'size' ? a.size - b.size || b.test - a.test : (b[sort]||0) - (a[sort]||0));
+  $('card').tBodies[0].innerHTML = rows.map(e => `<tr class="${e===E[0]?'top':''}">` + [
+    `<a href="${e.url}">${e.name}</a>${e.note?`<small>${e.note}</small>`:''}`, e.lang, `<b>${e.size}</b>`, `<b>${pc(e.test,1e4)}</b>`, pc(e.train,6e4), pc(e.shift,4e4),
+    e.port ? live ? `${live.get(e)[0].toLocaleString('en')} right<small>${live.done ? live.get(e)[0] === e.test ? 'matches' : 'differs' : 'of ' + live.n.toLocaleString('en')}</small>` : 'not run yet' : 'no port'
+  ].map((c, i) => `<td data-l="${cols[i][0]}">${c}</td>`).join('') + '</tr>').join('');
+};
+card();
+$('card').tHead.addEventListener('click', e => { const k = e.target.dataset?.k; if (k) { sort = k; card(); $('card').querySelector(`[data-k=${k}]`).focus(); } });
+
+// ---- accuracy intervals
+const lo = 93.4, hi = 97.2, at = v => 100 * (v - lo) / (hi - lo);
+$('dots').innerHTML = E.filter(e => e.size < 200).sort((a, b) => b.test - a.test || a.size - b.size).map(e => {
+  const q = e.test / 1e4, z = 1.96, D = 1 + z*z/1e4, c = (q + z*z/2e4) / D, r = z * Math.sqrt(q*(1-q)/1e4 + z*z/4e8) / D;
+  return `<div class="${e.lang==='Jelly'?'j':''}"><span>${e.size} ${e.name}</span><i title="95% interval ${(100*(c-r)).toFixed(2)} to ${(100*(c+r)).toFixed(2)}"><u style="left:${at(100*(c-r))}%;width:${200*100*r/(hi-lo)}%"></u><s style="left:${at(100*q)}%"></s></i><b>${pc(e.test,1e4)}</b></div>`;
+}).join('') + `<div class="ax"><em></em><i>${[94,95,96,97].map(v => `<span style="left:${at(v)}%">${v}%</span>`).join('')}</i><b></b></div>`;
+
+// ---- test images
+let sheet;
+const images = () => sheet ??= (async () => {
+  const r = await fetch('t10k.png'); if (!r.ok) throw Error('The test images did not load.');
+  const bmp = await createImageBitmap(await r.blob(), {colorSpaceConversion: 'none'});
+  const c = document.createElement('canvas'); c.width = c.height = 2800;
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(bmp, 0, 0);
+  const px = g.getImageData(0, 0, 2800, 2800).data;
+  return n => { const o = new Float64Array(784), r0 = ((n / 100) | 0) * 28, c0 = n % 100 * 28; for (let r = 0; r < 28; r++) for (let q = 0; q < 28; q++) o[r*28+q] = px[((r0+r)*2800 + c0+q) * 4]; return o; };
+})().catch(e => { sheet = null; throw e; });
+$('run').onclick = async () => {
+  $('run').disabled = true; $('bar').hidden = false; $('state').textContent = 'Loading the test images';
+  try {
+    const get = await images(), P = E.filter(e => e.port), t0 = performance.now();
+    live = new Map(P.map(e => [e, [0]])); live.n = 0;
+    for (let i = 0; i < 10000;) {
+      const stop = performance.now() + 60;
+      for (; i < 10000 && performance.now() < stop; i++) { const x = get(i), y = +labels[i]; const seen = new Map(); for (const e of P) { if (!seen.has(e.port)) seen.set(e.port, e.port(x)); if (seen.get(e.port) === y) live.get(e)[0]++; } }
+      live.n = i; $('bar').value = i; $('state').textContent = `${i.toLocaleString('en')} of 10,000 images`; card();
+      await new Promise(r => setTimeout(r));
+    }
+    live.done = true; card(); const same = P.filter(e => live.get(e)[0] === e.test).length;
+    $('state').textContent = `${same} of ${P.length} scores match the table. Took ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
+  } catch (e) { live = null; card(); $('state').textContent = 'Could not run: ' + e.message; }
+  $('run').disabled = false; $('bar').hidden = true;
+};
+
+// ---- drawing pad
+const pad = $('ink'), g = pad.getContext('2d', {willReadFrequently: true}), P = E.filter(e => e.port);
+const blank = () => { g.fillStyle = '#000'; g.fillRect(0, 0, 280, 280); };
+const calls = x => {
+  const out = P.map(e => x ? e.port(x) : ''), n = {}; out.forEach(v => n[v] = (n[v] || 0) + 1);
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+  $('calls').innerHTML = P.map((e, i) => `<div class="${String(out[i]) !== top ? 'odd' : ''}"><b>${x ? out[i] : '&nbsp;'}</b>${e.size} ${e.name}</div>`).join('');
+};
+const read = () => {                     // MNIST style: longest side to 20 px, then centre of mass to the middle
+  const d = g.getImageData(0, 0, 280, 280).data; let a = 280, b = 280, c = -1, e = -1;
+  for (let y = 0; y < 280; y++) for (let x = 0; x < 280; x++) if (d[(y*280+x)*4] > 40) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); e = Math.max(e, y); }
+  if (c < 0) return null;
+  const w = c-a+1, h = e-b+1, k = 20 / Math.max(w, h), t = document.createElement('canvas'); t.width = t.height = 28;
+  const q = t.getContext('2d', {willReadFrequently: true}); q.imageSmoothingQuality = 'high';
+  const put = (x, y) => { q.fillStyle = '#000'; q.fillRect(0, 0, 28, 28); q.drawImage(pad, a, b, w, h, x, y, w*k, h*k); return q.getImageData(0, 0, 28, 28).data; };
+  let x0 = 14 - w*k/2, y0 = 14 - h*k/2, v = put(x0, y0), m = 0, mx = 0, my = 0;
+  for (let i = 0; i < 784; i++) { const p = v[i*4]; m += p; mx += p * (i % 28); my += p * ((i / 28) | 0); }
+  v = put(x0 + Math.round(14 - mx/m), y0 + Math.round(14 - my/m));
+  return Float64Array.from({length: 784}, (_, i) => v[i*4]);
+};
+let down = false, last, given = false;
+const spot = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 280 / r.height]; };
+const line = p => { g.strokeStyle = '#fff'; g.lineWidth = 22; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; };
+pad.onpointerdown = e => { if (given) { blank(); given = false; } down = true; pad.setPointerCapture(e.pointerId); last = spot(e); line([last[0] + .1, last[1]]); };
+pad.onpointermove = e => { if (down) line(spot(e)); };
+pad.onpointerup = pad.onpointercancel = () => { if (!down) return; down = false; const x = read(); calls(x); $('truth').textContent = x ? 'Your drawing, scaled and centred the way MNIST digits are. Red marks a minority answer.' : ''; };
+$('wipe').onclick = () => { blank(); given = false; calls(null); $('truth').textContent = 'Draw one digit, large, with a finger or the mouse.'; };
+const split = [6166, 8047, 7545, 3951, 4201, 3065, 9016, 726, 3132, 1039, 4248, 7473, 9893, 1232, 6555, 6157, 241, 7268, 9924, 9875, 2654, 7736, 3778, 6173, 9850, 6755, 3450, 2018, 2358, 4078, 1553, 290, 6651, 9890, 3811, 3549, 1901, 1364, 4163]; let turn = 0;
+const show = async () => {
+  const n = split[turn++ % split.length];
+  try { const x = (await images())(n), t = g.createImageData(28, 28); x.forEach((v, i) => { t.data[i*4] = t.data[i*4+1] = t.data[i*4+2] = v; t.data[i*4+3] = 255; });
+    const c = document.createElement('canvas'); c.width = c.height = 28; c.getContext('2d').putImageData(t, 0, 0);
+    g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, 280, 280); g.imageSmoothingEnabled = true; given = true; calls(x);
+    $('truth').textContent = `Test image ${n}, labelled ${labels[n]}. Red marks a minority answer. Start drawing to replace it.`;
+  } catch (e) { $('truth').textContent = 'The test images did not load. You can still draw.'; }
+};
+$('split').onclick = show; blank(); calls(null); show();
+
+$('hard').innerHTML = missed.map(n => `<div title="Test image ${n}"><i style="background-position:${-(n%100)*56}px ${-((n/100)|0)*56}px"></i>${labels[n]}</div>`).join('');
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('src').textContent); $('copied').textContent = 'Copied'; } catch { const s = getSelection(); s.selectAllChildren($('src')); $('copied').textContent = 'Selected. Press Ctrl or Cmd and C.'; } };
+}
+</script></body></html>
