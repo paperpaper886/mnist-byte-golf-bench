@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://paperpaper886.github.io/mnist-byte-golf-bench/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://paperpaper886.github.io/mnist-byte-golf-bench/">
 <meta property="og:title" content="MNIST byte golf bench: the smallest digit classifiers, ranked"><meta property="og:description" content="Every ranked score was rerun, and you can rerun them in your browser.">
-<meta property="og:image" content="https://paperpaper886.github.io/mnist-byte-golf-bench/share.png"><meta property="og:image:alt" content="The 128-byte program laid out as a tray of 128 jelly cubes, one for each byte">
+<meta property="og:image" content="https://paperpaper886.github.io/mnist-byte-golf-bench/share.png"><meta property="og:image:alt" content="The 96-byte program laid out as a tray of 96 jelly cubes, one for each byte">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;600;800&family=Noto+Sans+Mono:wght@700&display=swap">
 <style>
@@ -60,7 +60,7 @@ pre{margin:0;padding:22px;overflow:auto;max-height:430px;border-radius:20px;back
 @keyframes jig{25%{transform:scale(1.22,.84)}50%{transform:scale(.9,1.16)}75%{transform:scale(1.07,.95)}}
 @keyframes gulp{0%{border-color:#efa9b8;background:#efa9b8}45%{border-color:#efa9b8;background:#efa9b8;transform:scale(1.25)}100%{transform:scale(.2)}}
 .bar{transition:height .7s cubic-bezier(.3,1.6,.5,1),background-color .3s}.o{transition:background-color .4s,border-color .4s}.q{aspect-ratio:1;border-radius:26%;transition:background-color .25s,transform .4s cubic-bezier(.3,1.8,.5,1)}
-.s{flex:1 1 54px;min-height:64px;padding:8px 2px;border:0;border-radius:18px;cursor:pointer;font:inherit;line-height:1.2}
+.s{flex:1 1 46px;min-height:64px;padding:8px 2px;border:0;border-radius:18px;cursor:pointer;font:inherit;line-height:1.2}
 .k{display:inline-flex;align-items:center;gap:8px}.k i{width:20px;height:20px;border-radius:26%;flex:none}
 .pic{width:100%;aspect-ratio:1;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #eadfe6}
 .w{width:56px;height:56px;border-radius:12px;filter:invert(1);background:#000 url(t10k.png);background-size:5600px;image-rendering:pixelated}
@@ -78,10 +78,10 @@ canvas{image-rendering:pixelated}
 <div class="hero"><div class="lead"><h1>MNIST byte golf bench</h1>
 <p>The smallest programs that read handwritten digits. Size counts the whole file, weights included, and every ranked score was rerun.</p>
 <div class="row"><a class="b" href="#submit">Submit a program</a><a class="b soft" href="#taste">Draw it a digit</a></div></div>
-<div class="show"><div class="reel" ref="{{ reel }}" role="img" aria-label="Random test images, each with the answer of the 128-byte program"><sc-for list="{{ feed }}" as="t"><div class="d" title="{{ t.tip }}"><i style="background-position: {{ t.at }}; opacity: {{ t.o }}"></i><b class="{{ t.cls }}">{{ t.says }}</b></div></sc-for></div>
-<div class="row tally"><div><strong>The 128-byte program<span class="wide">, live on random test images</span></strong><div class="row small"><span class="k"><i style="background: #f9e4a6"></i>{{ right }} right</span><span class="k"><i class="no" style="background: #efa9b8"></i>{{ wrong }} wrong</span></div></div><button class="b soft" onClick="{{ hold }}">{{ held }}</button></div></div></div>
+<div class="show"><div class="reel" ref="{{ reel }}" role="img" aria-label="Random test images, each with the answer of the 96-byte program"><sc-for list="{{ feed }}" as="t"><div class="d" title="{{ t.tip }}"><i style="background-position: {{ t.at }}; opacity: {{ t.o }}"></i><b class="{{ t.cls }}">{{ t.says }}</b></div></sc-for></div>
+<div class="row tally"><div><strong>The 96-byte program<span class="wide">, live on random test images</span></strong><div class="row small"><span class="k"><i style="background: #f9e4a6"></i>{{ right }} right</span><span class="k"><i class="no" style="background: #efa9b8"></i>{{ wrong }} wrong</span></div></div><button class="b soft" onClick="{{ hold }}">{{ held }}</button></div></div></div>
 <div class="best" role="group" aria-label="Current records">
-<div><div class="num">128</div><div><strong>bytes at 95% or better</strong><span class="small">_Wolfino, Jelly, 96.66%</span></div></div>
+<div><div class="num">96</div><div><strong>bytes at 95% or better</strong><span class="small">ke_vgeniy, Jelly, 95.13%</span></div></div>
 <div><div class="num">143</div><div><strong>bytes in Python</strong><span class="small">ajanraj25, PyLab, 95.31%</span></div></div>
 <div><div class="num">993</div><div><strong>bytes at 99% or better</strong><span class="small">Philleo-993, PyTorch, 99.25%</span></div></div>
 </div>
@@ -98,13 +98,13 @@ canvas{image-rendering:pixelated}
 <tbody><tr each="{{ rows }}" as="e" class="{{ e.cls }}"><td class="size">{{ e.rank }}</td><th scope="row" class="l name"><a href="{{ e.source }}">{{ e.name }}</a><small>{{ e.note }}</small></th><td class="size">{{ e.bytes }}</td><td class="acc">{{ e.te }}</td><td class="{{ e.under }}">{{ e.qm }}</td><td>{{ e.mc }}</td><td>{{ e.tr }}</td><td>{{ e.sh }}</td><td class="l">{{ e.language }}</td><td>{{ e.day }}</td><td>{{ e.live }}</td></tr></tbody>
 </table></div>
 <div class="two"><p class="small">Ranked by bytes, then by test accuracy, for programs that get at least 95% of the test images right. Chance alone moves Test by about 0.4 points either way, and QMNIST by about 0.2. Shifted moves each test image one pixel in four directions. Posted is the time of the post, or of the latest push for a repository.</p>
-<p class="small">The seven NumPy and PyLab entries that beat Cranmer’s original do so by 0.2 to 0.4 points on QMNIST (paired McNemar tests, every p at most 0.011). On the 10,000 test images alone, that gain is within chance. Results as <a href="results.json">JSON</a>, with a SHA-256 for each program.</p></div>
+<p class="small">The 15 NumPy and PyLab entries that beat Cranmer’s original do so by 0.2 to 0.4 points on QMNIST (paired McNemar tests, every p at most 0.011). On the 10,000 test images alone, that gain is within chance. The 96-byte program is within chance of the original on both. Results as <a href="results.json">JSON</a>, with a SHA-256 for each program.</p></div>
 </div></section>
 
 <section id="external" style="padding-top: 12px"><div class="in">
 <h2>External tests</h2>
-<div class="two"><div><h3>QMNIST: 50,000 more digits</h3><p>These are the MNIST test digits that were never released, rebuilt from the same source. Only the Jelly programs and Philleo-993 stay above 95%.</p><p class="small">A drop here does not show that an entry was tuned on the test set. Classifiers fitted only on the training images also score 0.5 to 0.8 points lower on QMNIST.</p></div>
-<div><h3>MNIST-C: 15 kinds of damage</h3><p>The 10,000 test images with blur, noise, fog and other changes. Philleo-993 and the Jelly programs average 75% and 73%, with different weak spots. Fog breaks Philleo-993, and a digit moved off centre breaks the Jelly programs.</p><p class="small">Neither test changes the rank.</p></div></div>
+<div class="two"><div><h3>QMNIST: 50,000 more digits</h3><p>These are the MNIST test digits that were never released, rebuilt from the same source. Only Philleo-993 and four of the five Jelly programs stay above 95%. The 96-byte program gets 94.38%.</p><p class="small">A drop here does not show that an entry was tuned on the test set. Classifiers fitted only on the training images also score 0.5 to 0.8 points lower on QMNIST.</p></div>
+<div><h3>MNIST-C: 15 kinds of damage</h3><p>The 10,000 test images with blur, noise, fog and other changes. The 96-byte program holds up best, with a mean of 77%. Fog and brighter images break Philleo-993 and the two Jelly programs above 97%. A digit moved off centre breaks every program except Philleo-993.</p><p class="small">Neither test changes the rank.</p></div></div>
 <p class="small" style="max-width: none">Percent right on each kind of damage. Darker cells have more mistakes, <span style="white-space: nowrap">from none<span class="key" aria-hidden="true"></span>to 80% or more.</span></p>
 <div class="scroll" tabindex="0" role="region" aria-label="MNIST-C results"><table class="t heat"><thead><tr><th scope="col" class="l name">Program</th><th scope="col" class="by">Bytes</th><th each="{{ kinds }}" as="k" scope="col">{{ k.name }}</th><th scope="col" class="mean">Mean</th></tr></thead>
 <tbody><tr each="{{ heat }}" as="h"><th scope="row" class="l name"><a href="{{ h.source }}">{{ h.name }}</a></th><td class="by">{{ h.bytes }}</td><td each="{{ h.cells }}" as="c"><i title="{{ c.tip }}" style="background: {{ c.bg }}">{{ c.v }}</i></td><td class="mean">{{ h.mean }}</td></tr></tbody></table></div>
@@ -117,7 +117,6 @@ canvas{image-rendering:pixelated}
 <thead><tr><th scope="col" class="l"><span>Claim</span></th><th scope="col"><span>Bytes</span></th><th scope="col"><span>Accuracy</span></th><th scope="col" class="l" style="width: 52%"><span>What is missing</span></th></tr></thead>
 <tbody>
 <tr><th scope="row" class="l"><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a></th><td>89</td><td>95.28%</td><td class="l">The code. A <a href="https://x.com/SolsticeEm73365/status/2137429063362883833">later reply</a> says 88 bytes in Jelly.</td></tr>
-<tr><th scope="row" class="l"><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a></th><td>128</td><td>97.18%</td><td class="l">The code.</td></tr>
 <tr><th scope="row" class="l"><a href="https://x.com/pmarreck/status/2137345226050084890">pmarreck</a></th><td>153</td><td>not given</td><td class="l">A rerun. It is x86-64 machine code with no dependencies.</td></tr>
 <tr><th scope="row" class="l"><a href="https://github.com/lillycham/mnist-golf">lillycham</a></th><td>600</td><td>95.1%</td><td class="l">A rerun. The x86-64 code is public, with smaller versions down to 10 bytes at 20.9%.</td></tr>
 <tr><th scope="row" class="l"><a href="https://arxiv.org/abs/2609.21032">Park et al., arXiv</a></th><td>1,957</td><td>99.4%</td><td class="l">The program. The paper counts code and weights after gzip.</td></tr>
@@ -131,7 +130,7 @@ canvas{image-rendering:pixelated}
 <div><dt>Size</dt><dd>The length of the file in bytes, with no final newline. Imports and weights count. The language and its libraries (Python, NumPy, PyTorch, the Jelly interpreter) do not. Jelly is counted in its own one-byte code page.</dd></div>
 <div><dt>Score</dt><dd>Accuracy on the 10,000 MNIST test images. A ranked program needs 95%.</dd></div>
 <div><dt>External</dt><dd>QMNIST-50k and the 15 MNIST-C test sets are run on every ranked program. They are reported beside the score and do not change the rank.</dd></div>
-<div><dt>Training</dt><dd>Choose weights on the 60,000 training images only. A leaderboard cannot prove how weights were chosen. The ajanraj repository says its finalists were compared on the test set.</dd></div>
+<div><dt>Training</dt><dd>Choose weights on the 60,000 training images only. A leaderboard cannot prove how weights were chosen. The ajanraj and Kane1440 repositories say their finalists were compared on the test set.</dd></div>
 <div><dt>Check</dt><dd>The code must be public. The original program is rerun on all the test images before it is ranked.</dd></div>
 <div><dt>Languages</dt><dd>Golf languages have one-byte names for common steps. Use the filters to compare Python with Python.</dd></div>
 </dl>
@@ -189,7 +188,7 @@ if "--external" in sys.argv:
 <section id="inside"><div class="in">
 <div class="two" style="align-items: center"><div style="flex: 1 1 320px">
 <h2>Look inside: {{ size }} bytes</h2>
-<p>Each cube is one byte of a record program. At 128 bytes, half of it is code and half is everything it learned.</p>
+<p>Each cube is one byte of a record program. At 96 bytes, 42 are code and 54 are everything it learned.</p>
 <div class="row" style="gap: 8px 20px; font-size: 15px"><span class="k"><i style="background: #f9e4a6"></i>Code</span><span class="k"><i style="background: #efa9b8"></i>Weights, learned from the training images</span><span class="k"><i style="border: 1.5px dashed #b9a5b3"></i>Bytes saved since 154</span></div>
 <p style="min-height: 106px"><strong>{{ who }}</strong> <span>{{ mix }}</span><br><span>{{ byte }}</span></p>
 <div class="row"><button class="b soft" onClick="{{ replay }}">Replay the record</button></div></div>
@@ -202,6 +201,7 @@ if "--external" in sys.argv:
 
 <section class="tint" id="taste"><div class="in">
 <h2>Draw it a digit</h2>
+<p>_Wolfino’s 128-byte program reads it step by step.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 <div style="flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <div style="border-radius: 28px; overflow: hidden; border: 2px solid #38243f"><canvas ref="{{ pad }}" width="280" height="280" aria-label="Drawing pad" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="display: block; width: 100%; aspect-ratio: 1; background: #000; filter: invert(1); touch-action: none; cursor: crosshair"></canvas></div>
@@ -216,31 +216,33 @@ if "--external" in sys.argv:
 </div>
 <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; height: 132px" role="img" aria-label="Score for each digit, 0 to 9"><sc-for list="{{ bars }}" as="b"><div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; text-align: center; font-weight: 600"><div class="bar" style="height: {{ b.h }}; background: {{ b.bg }}; border-radius: 9px 9px 4px 4px"></div><span>{{ b.d }}</span></div></sc-for></div>
 </div></div>
-<h3>What the longer programs say</h3>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px"><sc-for list="{{ others }}" as="o"><div class="o" style="background: {{ o.bg }}; border: 1px solid {{ o.edge }}; border-radius: 18px; padding: 8px 16px; font-size: 15px; line-height: 1.25; display: flex; align-items: center; gap: 14px"><span class="num" style="font-size: 40px; line-height: 1.1; min-width: 26px">{{ o.says }}</span><span>{{ o.name }}</span></div></sc-for></div>
-<p class="small">Yellow agrees with the 128-byte program. White does not.</p>
+<h3>What the other programs say</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px"><sc-for list="{{ others }}" as="o"><div class="o" style="background: {{ o.bg }}; border: 1px solid {{ o.edge }}; border-radius: 18px; padding: 8px 16px; font-size: 15px; line-height: 1.25; display: flex; align-items: center; gap: 14px"><span class="num" style="font-size: 40px; line-height: 1.1; min-width: 26px">{{ o.says }}</span><span>{{ o.name }}<span style="display: block; color: #6b5570">{{ o.size }} bytes</span></span></div></sc-for></div>
+<p class="small">Yellow agrees with the answer above. White does not.</p>
 </div></section>
 
 <section id="missed"><div class="in">
-<h2>86 images every small program misses</h2>
-<p>All 11 programs up to 154 bytes get these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span> reads 71 of them.</p>
+<h2>48 images every small program misses</h2>
+<p>All 22 programs up to 154 bytes get these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span> reads 38 of them.</p>
 <div ref="{{ wallbox }}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 12px 8px"><sc-for list="{{ wall }}" as="d"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-size: 15px"><div class="w" style="background-position: {{ d.at }}"></div>{{ d.label }}</div></sc-for></div>
 </div></section>
 
 <footer class="tint" style="padding-block: 28px; font-size: 15px"><div class="in"><p style="max-width: none">Unofficial, and not affiliated with any entrant. Measured on 28 December 2026 with NumPy 2.0.2, PyTorch 2.8.0 and the Jelly interpreter from GitHub. Programs belong to their authors, linked in the leaderboard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0. <a href="https://github.com/facebookresearch/qmnist">QMNIST</a> is by Chhavi Yadav and Léon Bottou, BSD licence. <a href="https://zenodo.org/records/3239543">MNIST-C</a> is by Norman Mu and Justin Gilmer, CC BY 4.0. <a href="https://github.com/paperpaper886/mnist-byte-golf-bench">Source and data</a></p></div></footer>
 </template>
-<script src="engine.js?v=4"></script>
-<script src="data.js?v=4"></script>
-<script src="render.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="render.js?v=5"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    const S = window.sweet, G = window.golf, N = (k, o) => G.numpy(S.seeds[k], o || {}), J = G.jelly(S.idx);
-    this.S = S; this.J = J;
-    this.E = [['128 _Wolfino', 9666, J], ['130 SolsticeEm73365', 9666, J], ['143 ajanraj25', 9531, N('ajanraj143')], ['147 ajanraj, printable', 9531, N('ajan_printable')], ['147 ajanraj, Mac search', 9529, N('ajan_mac')], ['147 SolsticeEm73365', 9526, N('solstice147')], ['147 arkeshbora1-hue', 9415, N('arkesh147')], ['149 ajanraj, add X', 9530, N('ajan_add_x', { addX: 1 })], ['151 MechovaVila', 9524, N('mechova151')], ['153 ajanraj, control bytes', 9541, N('ajan_tiny', { from: 7, mod: 1, add: 488 })], ['154 Miles Cranmer', 9511, N('cranmer154')]];
-    this.who = [['Miles Cranmer, NumPy, 95.11%.', '27 Dec 09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '27 Dec 13:58'], ['ajanraj25, PyLab, 95.31%.', '27 Dec 16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '27 Dec 16:59'], ['_Wolfino, Jelly, 96.66%.', '27 Dec 17:30']];
-    this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 7 seconds', busy: false, copied: 'Copy bench.py', feed: Array(matchMedia('(max-width: 600px)').matches ? 12 : 24).fill({}), right: 0, wrong: 0, still: this.calm() };
+    const S = window.sweet, G = window.golf;
+    this.S = S;
+    // one reader for each distinct program, so entries with the same weights are only run once
+    const made = {}; this.E = S.entries.map(e => e.port && (made[JSON.stringify(e.port)] ??= e.port[0] === 'numpy' ? G.numpy(S.seeds[e.port[1]], e.port[2]) : G[e.port[0]](S.codes[e.port[1]], e.port[2])));
+    this.J = made['["jelly","wolfino128"]']; this.best = this.E[0];
+    this.who = [['Miles Cranmer, NumPy, 95.11%.', '27 Dec 09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '27 Dec 13:58'], ['ajanraj25, PyLab, 95.31%.', '27 Dec 16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '27 Dec 16:59'], ['_Wolfino, Jelly, 96.66%.', '27 Dec 17:30'], ['ke_vgeniy, Jelly, 95.13%.', '28 Dec 01:21']];
+    this.state = { rec: 5, size: 96, cube: 58, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 20 seconds', busy: false, copied: 'Copy bench.py', feed: Array(matchMedia('(max-width: 600px)').matches ? 12 : 24).fill({}), right: 0, wrong: 0, still: this.calm() };
     this.hold = () => this.setState({ still: !this.state.still });
     this.turn = 0; this.order = [1581, ...S.split]; this.set = {};
     for (const k of ['pad', 'c1', 'c2', 'c3', 'code', 'tray', 'big', 'wallbox', 'reel']) this.set[k] = el => { if (el) this[k] = el; };
@@ -281,9 +283,9 @@ class Component extends DCLogic {
   }
   halt() { clearTimeout(this.next); }
   story() {
-    this.halt(); if (this.calm()) { this.go(4, 0); return; }
+    this.halt(); if (this.calm()) { this.go(5, 0); return; }
     this.count = null; this.setState({ rec: 0, size: 154 }); this.wave(0, 1);
-    const step = i => { this.go(i, 500); this.wave(this.S.records[i].length - 1, 0.8); if (i < 4) this.next = setTimeout(() => step(i + 1), 1050); };
+    const step = i => { this.go(i, 500); this.wave(this.S.records[i].length - 1, 0.8); if (i < 5) this.next = setTimeout(() => step(i + 1), 1050); };
     this.next = setTimeout(() => step(1), 1500);
   }
   // ---- the four steps of a reading
@@ -322,7 +324,7 @@ class Component extends DCLogic {
   // ---- the header: one tile at a time gets a new random test image, then the answer
   async watch() {
     let get; try { get = await this.images(); } catch (_) { return; }
-    const read = () => { const n = Math.random() * 1e4 | 0, says = this.J(get(n)); return { n, says, ok: says === +this.S.labels[n] }; };
+    const read = () => { const n = Math.random() * 1e4 | 0, says = this.best(get(n)); return { n, says, ok: says === +this.S.labels[n] }; };
     const put = (at, list) => { const s = this.state, hits = list.filter(t => t.ok).length, feed = s.feed.slice(); feed.splice(at, list.length, ...list); this.setState({ feed, right: s.right + hits, wrong: s.wrong + list.length - hits }); };
     const pop = (el, delay) => { if (!this.calm()) el.animate([{ transform: 'scale(.2) rotate(-14deg)' }, { transform: 'scale(1.2, .86)' }, { transform: 'scale(.94, 1.08)' }, { transform: 'none' }], { duration: 460, delay, fill: 'backwards', easing: 'ease-out' }); };
     put(0, this.state.feed.map(read)); [...this.reel.children].forEach((d, i) => { pop(d.children[0], i * 28); pop(d.children[1], 260 + i * 28); });
@@ -333,19 +335,20 @@ class Component extends DCLogic {
       this.setState({ feed }); pop(d.children[0], 0); setTimeout(() => { put(i, [t]); pop(d.children[1], 0); }, 380);
     }, 900);
   }
+  answers(x) { if (this.asked !== x) { this.asked = x; this.said = new Map([...new Set(this.E)].filter(Boolean).map(f => [f, f(x)])); } return this.said; }
   async race() {
     if (this.state.busy) return;
     this.setState({ busy: true, done: 0, status: 'Loading the test images' });
     try {
-      const get = await this.images(), hit = this.E.map(() => 0), t0 = performance.now();
+      const get = await this.images(), hit = this.E.map(() => 0), programs = [...new Set(this.E)].filter(Boolean), t0 = performance.now();
       for (let i = 0; i < 10000;) {
         const stop = performance.now() + 80;
-        for (; i < 10000 && performance.now() < stop; i++) { const x = get(i), y = +this.S.labels[i], j = this.J(x) === y; this.E.forEach((e, k) => { if (k < 2 ? j : e[2](x) === y) hit[k]++; }); }
+        for (; i < 10000 && performance.now() < stop; i++) { const x = get(i), y = +this.S.labels[i], ok = new Map(programs.map(f => [f, f(x) === y])); this.E.forEach((f, k) => { if (ok.get(f)) hit[k]++; }); }
         this.setState({ live: hit.slice(), done: i, status: i.toLocaleString('en') + ' of 10,000 images' });
         await new Promise(r => setTimeout(r));
       }
-      const same = this.E.filter((e, k) => hit[k] === e[1]).length;
-      this.setState({ status: same + ' of 11 match the table, in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' });
+      const ported = this.S.entries.filter(e => e.port).length, same = this.S.entries.filter((e, k) => e.port && hit[k] === e.test).length;
+      this.setState({ status: same + ' of ' + ported + ' match the table, in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' });
     } catch (e) { this.setState({ live: null, status: 'Could not run: ' + e.message }); }
     this.setState({ busy: false });
   }
@@ -366,7 +369,7 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, S = this.S, R = S.records[s.rec], n = R.length, w = R.filter(b => b[2]).length, show = c => c === '\n' || c === '¶' ? '↵' : c === ' ' ? '␣' : c;
     const cubes = R.map((b, i) => ({ glyph: show(b[0]), bg: b[2] ? '#efa9b8' : '#f9e4a6', label: 'Byte ' + (i + 1) + ', ' + (b[2] ? 'weight' : 'code'), look: () => { if (this.state.cube !== i) this.setState({ cube: i }); }, pick: () => { this.setState({ cube: i }); this.wave(i, 1); } }));
-    const at = Math.min(s.cube, n - 1), b = R[at], says = s.x ? this.E.map(e => e[2](s.x)) : null;
+    const at = Math.min(s.cube, n - 1), b = R[at], says = s.x && this.answers(s.x), main = says && says.get(this.J);
     const lo = s.scores ? Math.min(...s.scores) : 0, hi = s.scores ? Math.max(...s.scores) : 1;
     const pct = (n, of) => (100 * n / of).toFixed(2) + '%';
     const shown = S.entries.map((e, k) => ({ ...e, k })).filter({ all: () => true, python: e => e.language !== 'Jelly', jelly: e => e.language === 'Jelly', best: e => e.test >= 9900 }[s.show]);
@@ -376,7 +379,7 @@ class Component extends DCLogic {
     const rows = shown.map(e => {
       const got = s.live && s.live[e.k];
       return { ...e, rank: e.rank ?? '–', cls: e.rank === 1 ? 'top' : '', te: pct(e.test, 1e4), tr: pct(e.train, 6e4), sh: pct(e.shifted, 4e4), qm: pct(e.qmnist, 5e4), under: e.qmnist < 47500 ? 'low' : '', mc: pct(e.mnistc, 15e4),
-        day: this.pst(e.date), live: e.k > 10 ? 'no port' : !s.live ? '–' : got.toLocaleString('en') + (s.busy ? '' : got === e.test ? ' ✓' : ' ✗') };
+        day: this.pst(e.date), live: !e.port ? 'no port' : !s.live ? '–' : got.toLocaleString('en') + (s.busy ? '' : got === e.test ? ' ✓' : ' ✗') };
     });
     const soft = w => { const k = Math.min(1, w / 0.8), [a, b, t] = k < 0.55 ? [[255, 255, 255], [239, 169, 184], k / 0.55] : [[239, 169, 184], [221, 127, 149], (k - 0.55) / 0.45]; return 'rgb(' + this.blend(a, b, t).map(Math.round) + ')'; };
     const heat = S.entries.slice().sort((a, b) => a.bytes - b.bytes || b.test - a.test).map(e => ({ name: e.name, source: e.source, bytes: e.bytes, mean: (e.mnistc / 1500).toFixed(1), cells: e.damage.map((n, i) => ({ v: Math.round(n / 100), bg: soft(1 - n / 1e4), tip: S.kinds[i] + ', ' + e.name + ': ' + n.toLocaleString('en') + ' of 10,000 right' })) }));
@@ -391,8 +394,8 @@ class Component extends DCLogic {
       steps: this.who.map((q, i) => ({ size: S.records[i].length, when: q[1], on: i === s.rec, bg: i === s.rec ? '#38243f' : '#f3ebf0', ink: i === s.rec ? '#ffffff' : '#38243f', go: () => { this.halt(); this.go(i, 400); this.wave(0, 0.8); } })),
       who: this.who[s.rec][0], mix: (n - w) + ' yellow bytes of code, ' + w + ' pink bytes of weights.',
       byte: 'Byte ' + (at + 1) + ' is ' + show(b[0]) + ', value ' + b[1] + '. ' + (b[2] ? 'It unpacks into 10 weights, one for each digit.' : 'It is part of the code.'),
-      answer: says ? says[0] : '?', bars: Array.from({ length: 10 }, (_, d) => ({ d, h: s.scores ? 4 + 96 * (s.scores[d] - lo) / (hi - lo) + 'px' : '4px', bg: says && d === says[0] ? '#efa9b8' : '#e6dbe2' })),
-      others: this.E.slice(1).map((e, i) => { const y = says && says[i + 1] === says[0]; return { name: e[0], says: says ? says[i + 1] : '?', bg: y ? '#fbefc9' : '#ffffff', edge: y ? '#f0d88a' : '#eadfe6' }; }),
+      answer: says ? main : '?', bars: Array.from({ length: 10 }, (_, d) => ({ d, h: s.scores ? 4 + 96 * (s.scores[d] - lo) / (hi - lo) + 'px' : '4px', bg: says && d === main ? '#efa9b8' : '#e6dbe2' })),
+      others: S.entries.filter((e, k) => e.port && !(this.E[k] === this.J && e.bytes === 128)).map(e => { const a = says && says.get(this.E[S.entries.indexOf(e)]), y = says && a === main; return { name: e.name, size: e.bytes, says: says ? a : '?', bg: y ? '#fbefc9' : '#ffffff', edge: y ? '#f0d88a' : '#eadfe6' }; }),
       wall: S.missed.map(m => ({ label: S.labels[m], at: -(m % 100) * 56 + 'px ' + -((m / 100) | 0) * 56 + 'px' }))
     };
   }

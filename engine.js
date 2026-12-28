@@ -13,8 +13,8 @@ const golf = (() => {
     }
     return o;
   };
-  const maps = X => {                    // the six maps, indexed [p * 2 + q]
-    const y = grad(X, 28), x = grad(X, 1);
+  const maps = (X, power) => {           // the six maps, indexed [p * 2 + q]
+    const Z = power ? X.map(v => v ** power) : X, y = grad(Z, 28), x = grad(Z, 1);
     const across = new Float64Array(784);
     for (let i = 0; i < 784; i++) across[i] = x[i] - y[i];
     return [across, across, grad(y, 28), grad(x, 28), grad(y, 1), grad(x, 1)]
@@ -25,8 +25,11 @@ const golf = (() => {
     const w = s % 27 ? 2 : 1, t = 2 * Math.PI * s * d / 54;
     cosT.push(w * Math.cos(t)); sinT.push(w * Math.sin(t));
   }
-  const features = (X, add, addX) => {   // irfftn(maps).T[:4, :3], flattened: 72 numbers
-    const M = maps(X), F = new Float64Array(72);
+  const cosR = [], sinR = [], cosP = [], sinP = [];
+  for (let r = 0; r < 28; r++) for (let c = 0; c < 3; c++) { const t = 2 * Math.PI * r * c / 28; cosR.push(Math.cos(t)); sinR.push(Math.sin(t)); }
+  for (let b = 0; b < 2; b++) for (let a = 0; a < 3; a++) for (let p = 0; p < 3; p++) for (let q = 0; q < 2; q++) { const t = 2 * Math.PI * (p * a / 3 + q * b / 2); cosP.push(Math.cos(t)); sinP.push(Math.sin(t)); }
+  const features = (X, add, addX, power) => {   // irfftn(maps).T[:4, :3], flattened: 72 numbers
+    const M = maps(X, power), F = new Float64Array(72);
     const re = [], im = [];              // per map: [d][c]
     for (const m of M) {
       const R = new Float64Array(12), I = new Float64Array(12);
@@ -37,7 +40,7 @@ const golf = (() => {
           a += v * cosT[d * 28 + s]; b += v * sinT[d * 28 + s];
         }
         for (let c = 0; c < 3; c++) {
-          const t = 2 * Math.PI * r * c / 28, C = Math.cos(t), S = Math.sin(t);
+          const C = cosR[r * 3 + c], S = sinR[r * 3 + c];
           R[d * 3 + c] += a * C - b * S; I[d * 3 + c] += a * S + b * C;
         }
       }
@@ -47,14 +50,14 @@ const golf = (() => {
     for (let d = 0; d < 4; d++) for (let c = 0; c < 3; c++) for (let b = 0; b < 2; b++) for (let a = 0; a < 3; a++) {
       let v = 0;
       for (let p = 0; p < 3; p++) for (let q = 0; q < 2; q++) {
-        const t = 2 * Math.PI * (p * a / 3 + q * b / 2);
-        v += re[p * 2 + q][d * 3 + c] * Math.cos(t) - im[p * 2 + q][d * 3 + c] * Math.sin(t);
+        const t = ((b * 3 + a) * 3 + p) * 2 + q;
+        v += re[p * 2 + q][d * 3 + c] * cosP[t] - im[p * 2 + q][d * 3 + c] * sinP[t];
       }
       F[n++] = v / 9072;
     }
     return F;
   };
-  let lastX, lastF;
+  let lastX, kept;                       // programs that share a set of features compute it once per image
   const numpy = (seed, o = {}) => {
     const b = bytes(seed), from = o.from ?? 11, W = [];
     for (let k = 0; k < 10; k++) W.push(Float64Array.from(b, v => {
@@ -63,9 +66,8 @@ const golf = (() => {
       return Number(w);
     }));
     return X => {
-      let F;
-      if (o.add || o.addX) F = features(X, o.add || 0, o.addX);
-      else { if (lastX !== X) { lastF = features(X, 0, false); lastX = X; } F = lastF; }
+      if (lastX !== X) { lastX = X; kept = {}; }
+      const F = kept[`${o.add} ${o.addX} ${o.power}`] ??= features(X, o.add || 0, o.addX, o.power);
       let best = 0, low = Infinity;
       for (let k = 0; k < 10; k++) {
         let s = 0; const w = W[k];
@@ -76,22 +78,32 @@ const golf = (() => {
     };
   };
 
-  // ---- The Jelly program: straighten, multiply gradients, sine features, sin(byte ** k) weights
+  // ---- What the Jelly programs share: products, dot products, and sin(byte ** k) weights
+  const mul = (a, b) => {              // Jelly keeps the unmatched tail of the longer list
+    if (typeof a === 'number' && typeof b === 'number') return a * b;
+    const n = Math.min(a.length, b.length), o = [];
+    for (let i = 0; i < n; i++) o.push(mul(a[i], b[i]));
+    return o.concat(a.slice(n), b.slice(n));
+  };
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length && i < b.length; i++) s += a[i] * b[i]; return s; };
+  const table = (rows, cols, by) => Array.from({ length: rows }, (_, j) => Array.from({ length: cols }, (_, i) => Math.sin((i + 1) * (j + 1) / by)));
+  const powers = idx => Array.from({ length: 10 }, (_, k) => idx.map(v => Math.sin(Number(BigInt(v) ** BigInt(k + 1)))));
+  const top = scores => { let best = 0; scores.forEach((s, k) => { if (s > scores[best]) best = k; }); return best; };
+  const grid = X => Array.from({ length: 28 }, (_, i) => Array.from(X.slice(i * 28, i * 28 + 28)));
+  const squeeze = (P, B) => {            // sine waves across, then down
+    const once = B.map(b => P.map(m => m.map(l => dot(l, b)))), F = [];
+    for (const b of B) for (const o of once) for (const l of o) F.push(dot(l, b));
+    return F;
+  };
+
+  // ---- The 128 and 130-byte programs with shared weights: straighten, multiply gradients, sine features, sin(byte ** k) weights
   const jelly = idx => {
     const r = Array.from({ length: 29 }, (_, i) => (i - 14) / 3);
-    const W = Array.from({ length: 10 }, (_, k) => idx.map(v => Math.sin(Number(BigInt(v) ** BigInt(k + 1)))));
-    const B = Array.from({ length: 5 }, (_, j) => Array.from({ length: 28 }, (_, i) => Math.sin((i + 1) * (j + 1) / 10)));
-    const mul = (a, b) => {              // Jelly keeps the unmatched tail of the longer list
-      if (typeof a === 'number' && typeof b === 'number') return a * b;
-      const n = Math.min(a.length, b.length), o = [];
-      for (let i = 0; i < n; i++) o.push(mul(a[i], b[i]));
-      return o.concat(a.slice(n), b.slice(n));
-    };
-    const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length && i < b.length; i++) s += a[i] * b[i]; return s; };
+    const W = powers(idx), B = table(5, 28, 10);
     const slope = l => { const o = []; for (let i = 0; i + 2 < l.length; i++) o.push(l[i + 1] - l[i] + (l[i + 2] - l[i + 1])); return o; };
     // trace keeps the steps in between: the straightened image, its edges, 64 numbers, 10 scores
     const trace = X => {
-      const rows = Array.from({ length: 28 }, (_, i) => Array.from(X.slice(i * 28, i * 28 + 28)));
+      const rows = grid(X);
       const total = X.reduce((a, b) => a + b, 0);
       if (!total) return null;
       const skew = dot(rows.map(l => dot(l, r)), r);
@@ -100,22 +112,49 @@ const golf = (() => {
       const gx = Y.slice(1).map(slope); gx.push([]);
       const cols = Array.from({ length: 27 }, (_, c) => slope(Y.map(l => l[c + 1])));
       const gy = Array.from({ length: 26 }, (_, i) => cols.map(l => l[i]));
-      const P = [mul(gx, gx), mul(gx, gy), mul(gy, gy)], F = [];
-      const once = B.map(b => P.map(m => m.map(l => dot(l, b))));
-      for (const b of B) for (const o of once) for (const l of o) F.push(dot(l, b));
+      const F = squeeze([mul(gx, gx), mul(gx, gy), mul(gy, gy)], B);
       const scores = W.map(w => dot(w, F));
       const edges = new Float64Array(784);
       for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) edges[(y + 1) * 28 + x + 1] = Math.hypot(gx[y][x], gy[y][x]);
       return { shifts, straight: Y.flat(), edges, numbers: F.slice(0, 64), scores };
     };
     const read = X => {
-      const t = trace(X); if (!t) return 0;
-      let best = 0; t.scores.forEach((s, k) => { if (s > t.scores[best]) best = k; });
-      return best;
+      const t = trace(X); return t ? top(t.scores) : 0;
     };
     read.trace = trace;
     return read;
   };
-  return { numpy, jelly };
+
+  // ---- The 96-byte program: no straightening. Each gradient is a step of two pixels, summed over two neighbours
+  const jellySmall = idx => {
+    const W = powers(idx), B = table(5, 28, 11), n26 = [...Array(26).keys()], n27 = [...Array(27).keys()];
+    return X => {
+      const x = (r, c) => X[r * 28 + c];
+      const down = n27.map(c => n26.map(r => x(r + 1, c + 1) + x(r + 2, c + 1) - x(r, c + 1) - x(r + 1, c + 1)));
+      const along = n26.map(c => n27.map(r => x(r + 1, c + 1) + x(r + 1, c + 2) - x(r + 1, c) - x(r + 1, c + 1)));
+      const F = squeeze([mul(down, down), mul(down, along), mul(along, along)], B);
+      return top(W.map(w => dot(w, F)));
+    };
+  };
+
+  // ---- The 97% programs: a wider gradient, six sine waves, and a slant divided by a constant or by the ink
+  const jellyWide = (idx, ink) => {
+    const W = powers(idx), B = table(6, 28, 11), axis = Array.from({ length: 29 }, (_, i) => i - 14);
+    const pairs = a => a.slice(1).map((l, i) => l.map((v, k) => a[i][k] + v)), steps = l => l.slice(1).map((v, i) => v - l[i]);
+    return X => {
+      const rows = grid(X), total = ink ? ink * X.reduce((a, b) => a + b, 0) : 1e6;
+      if (!total) return 0;
+      const skew = dot(rows.map(l => dot(l, axis)), axis), shifts = axis.map(a => Math.floor(skew * a / total));
+      const Y = rows.map((l, i) => { const s = ((shifts[i] % 28) + 28) % 28; return l.slice(s).concat(l.slice(0, s)); });
+      const sums = pairs(Y); sums.push(Y[27].map(v => v + shifts[28]));      // the 29th shift has no row, so Jelly adds it to the last one
+      const T = pairs(rows.map((_, c) => sums.map(l => l[c])));
+      const gx = T.slice(1).map((l, i) => l.map((v, k) => v - T[i][k])); gx.push(T[26]);
+      const gy = T.map(steps);
+      const z = B.map(b => [mul(gx, gx), mul(gx, gy), mul(gy, gy)].map(m => B[0].map((_, r) => dot(m.map(l => l[r] ?? 0), b))));
+      const F = []; for (const o of z) for (const l of o) for (const b of B) F.push(dot(l, b));
+      return top(W.map(w => dot(w, F)));
+    };
+  };
+  return { numpy, jelly, jellySmall, jellyWide };
 })();
 if (typeof module !== 'undefined') module.exports = golf;
