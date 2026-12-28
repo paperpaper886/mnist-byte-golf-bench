@@ -185,7 +185,7 @@ if "--external" in sys.argv:
 <sc-for list="{{ cubes }}" as="c"><button class="c" aria-label="{{ c.label }}" onClick="{{ c.pick }}" onMouseEnter="{{ c.look }}" onFocus="{{ c.look }}" style="background: {{ c.bg }}">{{ c.glyph }}</button></sc-for>
 <sc-for list="{{ eaten }}" as="g"><span class="g" aria-hidden="true" style="animation-delay: {{ g.wait }}"></span></sc-for>
 </div></div>
-<div class="row" style="gap: 8px; margin-top: 8px" role="group" aria-label="Record"><sc-for list="{{ steps }}" as="s"><button class="s" aria-pressed="{{ s.on }}" onClick="{{ s.go }}" style="background: {{ s.bg }}; color: {{ s.ink }}"><strong style="display: block; font-size: 23px; font-weight: 800">{{ s.size }}</strong><span style="font-size: 14px">{{ s.when }}</span></button></sc-for></div><p class="small" style="margin-top: 10px">Record sizes in bytes, with the time each was posted on 27 December 2026, PST.</p></div></div>
+<div class="row" style="gap: 8px; margin-top: 8px" role="group" aria-label="Record"><sc-for list="{{ steps }}" as="s"><button class="s" aria-pressed="{{ s.on }}" onClick="{{ s.go }}" style="background: {{ s.bg }}; color: {{ s.ink }}"><strong style="font-size: 23px; font-weight: 800">{{ s.size }}</strong> <span style="font-size: 14px">bytes</span><span style="display: block; font-size: 14px">{{ s.when }}</span></button></sc-for></div><p class="small" style="margin-top: 10px">The record so far: the size of each program, and when it was posted (2026, PST).</p></div></div>
 </div></section>
 
 <section class="tint" id="taste"><div class="in">
@@ -227,7 +227,7 @@ class Component extends DCLogic {
     const S = window.sweet, G = window.golf, N = (k, o) => G.numpy(S.seeds[k], o || {}), J = G.jelly(S.idx);
     this.S = S; this.J = J;
     this.E = [['128 _Wolfino', 9666, J], ['130 SolsticeEm73365', 9666, J], ['143 ajanraj25', 9531, N('ajanraj143')], ['147 ajanraj, printable', 9531, N('ajan_printable')], ['147 ajanraj, Mac search', 9529, N('ajan_mac')], ['147 SolsticeEm73365', 9526, N('solstice147')], ['147 arkeshbora1-hue', 9415, N('arkesh147')], ['149 ajanraj, add X', 9530, N('ajan_add_x', { addX: 1 })], ['151 MechovaVila', 9524, N('mechova151')], ['153 ajanraj, control bytes', 9541, N('ajan_tiny', { from: 7, mod: 1, add: 488 })], ['154 Miles Cranmer', 9511, N('cranmer154')]];
-    this.who = [['Miles Cranmer, NumPy, 95.11%.', '09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '13:58'], ['ajanraj25, PyLab, 95.31%.', '16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '16:59'], ['_Wolfino, Jelly, 96.66%.', '17:30']];
+    this.who = [['Miles Cranmer, NumPy, 95.11%.', '27 Dec 09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '27 Dec 13:58'], ['ajanraj25, PyLab, 95.31%.', '27 Dec 16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '27 Dec 16:59'], ['_Wolfino, Jelly, 96.66%.', '27 Dec 17:30']];
     this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 7 seconds', busy: false, copied: 'Copy bench.py' };
     this.turn = 0; this.order = [1581, ...S.split]; this.set = {};
     for (const k of ['pad', 'c1', 'c2', 'c3', 'code', 'tray', 'big', 'wallbox']) this.set[k] = el => { if (el) this[k] = el; };
