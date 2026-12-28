@@ -1,47 +1,65 @@
-# MNIST byte golf
+# MNIST byte golf bench
 
-An unofficial scorecard for the smallest MNIST digit classifiers, counted in bytes: https://paperpaper886.github.io/mnist-byte-golf/
+An unofficial leaderboard for the smallest MNIST digit classifiers, counted in bytes: https://paperpaper886.github.io/mnist-byte-golf-bench/
 
-It started with [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563) on 27 December 2026. The smallest program rerun so far that reads at least 95% of the test images is 128 bytes of Jelly, at 96.66%.
+It started with [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563) on 27 December 2026.
 
-## Scores
+## Leaderboard
 
-Test is the 10,000 MNIST test images, train the 60,000 training images, and shifted the test images moved one pixel in each direction, averaged.
+Ranked by bytes, then test accuracy, for programs that get at least 95% of the test images right. Every score here was rerun.
 
-| Program | Language | Bytes | Test | Train | Shifted |
-| --- | --- | ---: | ---: | ---: | ---: |
-| [_Wolfino](https://x.com/_Wolfino/status/2137360517400588661) | Jelly | 128 | 96.66% | 96.77% | 94.43% |
-| [SolsticeEm73365](https://x.com/SolsticeEm73365/status/2137352725448818863) | Jelly | 130 | 96.66% | 96.77% | 94.43% |
-| [ajanraj25](https://x.com/ajanraj25/status/2137349217542668606) | PyLab | 143 | 95.31% | 94.50% | 92.75% |
-| [ajanraj, printable](https://github.com/ajanraj/mnist) | NumPy | 147 | 95.31% | 94.50% | 92.75% |
-| [ajanraj, Mac search](https://github.com/ajanraj/mnist) | NumPy | 147 | 95.29% | 94.53% | 93.00% |
-| [SolsticeEm73365](https://x.com/SolsticeEm73365/status/2137307196853739661) | NumPy | 147 | 95.26% | 94.48% | 92.67% |
-| [arkeshbora1-hue](https://github.com/arkeshbora1-hue/mnist-154-bytes) | NumPy | 147 | 94.15% | 93.80% | 91.54% |
-| [ajanraj, add X](https://github.com/ajanraj/mnist) | NumPy | 149 | 95.30% | 94.51% | 92.72% |
-| [MechovaVila](https://x.com/MechovaVila/status/2137325525714759845) | PyLab | 151 | 95.24% | 94.65% | 92.44% |
-| [ajanraj, control bytes](https://github.com/ajanraj/mnist) | NumPy | 153 | 95.41% | 94.98% | 92.89% |
-| [Miles Cranmer](https://x.com/MilesCranmer/status/2137236204248764563) | NumPy | 154 | 95.11% | 94.55% | 92.34% |
-| [Philleo-993](https://github.com/jphilleo/mnist-golf-1000) | PyTorch, gzip | 993 | 99.25% | 99.33% | 99.08% |
+| Rank | Program | Bytes | Test | QMNIST | MNIST-C | Train | Shifted | Language |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | [_Wolfino](https://x.com/_Wolfino/status/2137360517400588661) | 128 | 96.66% | 96.61% | 73.2% | 96.77% | 94.43% | Jelly |
+| 2 | [SolsticeEm73365](https://x.com/SolsticeEm73365/status/2137352725448818863) | 130 | 96.66% | 96.61% | 73.2% | 96.77% | 94.43% | Jelly |
+| 3 | [ajanraj25](https://x.com/ajanraj25/status/2137349217542668606) | 143 | 95.31% | 94.47% | 70.1% | 94.50% | 92.75% | PyLab |
+| 4 | [ajanraj, printable](https://github.com/ajanraj/mnist) | 147 | 95.31% | 94.47% | 70.1% | 94.50% | 92.75% | NumPy |
+| 5 | [ajanraj, Mac search](https://github.com/ajanraj/mnist) | 147 | 95.29% | 94.45% | 70.5% | 94.53% | 93.00% | NumPy |
+| 6 | [SolsticeEm73365](https://x.com/SolsticeEm73365/status/2137307196853739661) | 147 | 95.26% | 94.48% | 69.8% | 94.48% | 92.67% | NumPy |
+| 7 | [ajanraj, add X](https://github.com/ajanraj/mnist) | 149 | 95.30% | 94.44% | 69.8% | 94.51% | 92.72% | NumPy |
+| 8 | [MechovaVila](https://x.com/MechovaVila/status/2137325525714759845) | 151 | 95.24% | 94.36% | 68.8% | 94.65% | 92.44% | PyLab |
+| 9 | [ajanraj, control bytes](https://github.com/ajanraj/mnist) | 153 | 95.41% | 94.63% | 60.6% | 94.98% | 92.89% | NumPy |
+| 10 | [Miles Cranmer](https://x.com/MilesCranmer/status/2137236204248764563) | 154 | 95.11% | 94.20% | 68.3% | 94.55% | 92.34% | NumPy |
+| 11 | [Philleo-993](https://github.com/jphilleo/mnist-golf-1000) | 993 | 99.25% | 99.08% | 74.8% | 99.33% | 99.08% | PyTorch |
+| – | [arkeshbora1-hue](https://github.com/arkeshbora1-hue/mnist-154-bytes) | 147 | 94.15% | 93.77% | 66.6% | 93.80% | 91.54% | NumPy |
 
-## Score an entry
+Test is the 10,000 MNIST test images, train the 60,000 training images, and shifted the test images moved one pixel in each direction.
+
+Two external tests are reported beside the score and do not change the rank:
+
+- [QMNIST](https://github.com/facebookresearch/qmnist): the 50,000 MNIST test digits that were never released, rebuilt from the same source.
+- [MNIST-C](https://zenodo.org/records/3239543): the test images with 15 kinds of damage, such as fog and blur. The column is the mean. The page has each kind.
+
+[`results.json`](results.json) has the counts, a SHA-256 for each program and how it was checked.
+
+## Rules
+
+- **Task:** read one 28 x 28 MNIST image and give its digit.
+- **Size:** the length of the file in bytes, with no final newline. Imports and weights count. The language and its libraries do not. Jelly is counted in its own one-byte code page.
+- **Training:** choose weights on the 60,000 training images only.
+- **Check:** the code must be public. The original program is rerun on all the test images before it is ranked.
+
+## Submit an entry
 
 ```sh
 python bench.py entry.py
+python bench.py entry.py --external   # adds QMNIST and MNIST-C, a 250 MB download
 ```
 
-`entry.py` finds one 28 x 28 `uint8` image in `X` and leaves its digit in `p`. The script needs 64-bit NumPy. It downloads MNIST and prints the size in bytes, then train, test and shifted accuracy. It executes the entry, so read other people's files first. It does not run Jelly programs.
+`entry.py` finds one 28 x 28 `uint8` image in `X` and leaves its digit in `p`. The script needs 64-bit NumPy. It downloads MNIST and prints the size, SHA-256, train, test and shifted accuracy. It executes the entry, so read other people's files first.
 
-To add an entry, open an issue with the code or a link to it.
+Then [open an issue](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/new?template=entry.yml) with a link to the code and the output. `bench.py` does not run Jelly or other languages. For those, post the code and the command that runs it.
 
 ## Files
 
 - `index.html`: the page
 - `render.js`: draws the page from its template
 - `engine.js`: JavaScript ports of 11 entries. Each gives the same answer as the original program on all 10,000 test images
-- `data.js`: the bytes of each program and the test labels
+- `data.js`: the leaderboard, the bytes of each record program and the test labels
+- `results.json`: the leaderboard for other programs to read
 - `t10k.png`: the MNIST test images in one sheet, 100 per row
 - `bench.py`: the scoring script
 
 ## Credits
 
-Not affiliated with any entrant. The programs and their weights belong to their authors, who are linked in the scorecard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0.
+Not affiliated with any entrant. The programs and their weights belong to their authors, who are linked in the leaderboard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0. QMNIST is by Chhavi Yadav and Léon Bottou, BSD licence. MNIST-C is by Norman Mu and Justin Gilmer, CC BY 4.0.

@@ -1,0 +1,40 @@
+name: Leaderboard entry
+description: Submit a program that classifies MNIST digits
+title: "Entry: "
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Link to the code
+      description: It must be public.
+    validations:
+      required: true
+  - type: input
+    id: bytes
+    attributes:
+      label: Size in bytes
+      description: The whole file, with no final newline.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language and version
+      placeholder: Python 3.13, NumPy 2.0.2
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Scores
+      description: The output of bench.py, or the test accuracy and the command that runs the program.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: weights
+    attributes:
+      label: How were the weights chosen?
+      description: Say which images you trained on, and whether you compared versions on the test images.
+    validations:
+      required: true

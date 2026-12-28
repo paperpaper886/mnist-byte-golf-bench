@@ -1,5 +1,6 @@
 // Draws the page from the <template> in index.html and redraws it when the state changes.
 // {{ name }} reads a value from renderVals(); <sc-for list="{{ items }}" as="item"> repeats its contents.
+// Inside a table, write each="{{ items }}" as="item" on the row instead: browsers move unknown tags out of tables.
 class DCLogic {
   constructor(props) { this.props = props || {}; }
   setState(next) { this.state = { ...this.state, ...next }; draw(); }
@@ -10,14 +11,12 @@ const fill = (text, scope) => text.replace(/\{\{(.*?)\}\}/g, (_, path) => lookUp
 
 // The nodes a template node's children stand for: text, or an element with its own scope and children
 function expand(parent, scope) {
-  const out = [];
+  const out = [], list = (node, attr) => lookUp(node.getAttribute(attr).replace(/[{}]/g, ''), scope).map(item => ({ ...scope, [node.getAttribute('as')]: item }));
   for (const node of parent.childNodes) {
     if (node.nodeType === Node.TEXT_NODE) out.push({ text: fill(node.data, scope) });
     else if (node.nodeType !== Node.ELEMENT_NODE) continue;
-    else if (node.localName === 'sc-for') {
-      const items = lookUp(node.getAttribute('list').replace(/[{}]/g, ''), scope), name = node.getAttribute('as');
-      for (const item of items) out.push(...expand(node, { ...scope, [name]: item }));
-    } else out.push({ node, scope, children: expand(node, scope) });
+    else if (node.localName === 'sc-for') for (const s of list(node, 'list')) out.push(...expand(node, s));
+    else for (const s of node.hasAttribute('each') ? list(node, 'each') : [scope]) out.push({ node, scope: s, children: expand(node, s) });
   }
   return out;
 }
@@ -35,12 +34,12 @@ function patch(el, list) {
     }
     if (have?.source !== want.node) {
       const fresh = document.importNode(want.node, false);
-      for (const a of [...fresh.attributes]) if (a.value.includes('{{')) fresh.removeAttribute(a.name);
+      for (const a of [...fresh.attributes]) if (a.value.includes('{{') || a.name === 'as') fresh.removeAttribute(a.name);
       fresh.source = want.node; fresh.handlers = {};
       put(fresh);
     }
     for (const { name, value } of want.node.attributes) {
-      if (!value.includes('{{')) continue;
+      if (!value.includes('{{') || name === 'each') continue;
       const whole = value.match(/^\{\{([^{}]*)\}\}$/), now = whole ? lookUp(whole[1], want.scope) : fill(value, want.scope);
       if (name === 'ref') now(have);
       else if (EVENTS[name]) {

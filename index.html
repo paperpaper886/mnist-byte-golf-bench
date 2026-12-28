@@ -4,183 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>MNIST byte golf</title>
-<meta name="description" content="The smallest MNIST digit classifiers, counted in bytes. Every score rerun, with a button to rerun them in your browser.">
-<link rel="canonical" href="https://paperpaper886.github.io/mnist-byte-golf/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://paperpaper886.github.io/mnist-byte-golf/">
-<meta property="og:title" content="128 bytes can read your handwriting"><meta property="og:description" content="The smallest MNIST digit classifiers, counted in bytes. Every score rerun, with a button to rerun them in your browser.">
-<meta property="og:image" content="https://paperpaper886.github.io/mnist-byte-golf/share.png"><meta property="og:image:alt" content="The 128-byte program laid out as a tray of 128 jelly cubes, one for each byte">
+<title>MNIST byte golf bench</title>
+<meta name="claude:search" content="A leaderboard of the smallest programs that classify MNIST digits, ranked by file size in bytes, with accuracy on the MNIST test set and two external tests, QMNIST and MNIST-C. Visitors can sort and filter it, rerun the scores in the browser, read the rules, submit an entry, and draw a digit to test the programs.">
+<meta name="description" content="A leaderboard for the smallest MNIST digit classifiers, counted in bytes. Every ranked score was rerun, and you can rerun them in your browser.">
+<link rel="canonical" href="https://paperpaper886.github.io/mnist-byte-golf-bench/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://paperpaper886.github.io/mnist-byte-golf-bench/">
+<meta property="og:title" content="MNIST byte golf bench: the smallest digit classifiers, ranked"><meta property="og:description" content="Every ranked score was rerun, and you can rerun them in your browser.">
+<meta property="og:image" content="https://paperpaper886.github.io/mnist-byte-golf-bench/share.png"><meta property="og:image:alt" content="The 128-byte program laid out as a tray of 128 jelly cubes, one for each byte">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;600;800&family=Noto+Sans+Mono:wght@700&display=swap">
 <style>
-body{margin:0;background:#ffffff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#38243f;font:17px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
 a{color:#38243f;text-underline-offset:3px}a:hover{color:#ad3556}
-.c{aspect-ratio:1;border:0;padding:0;border-radius:26%;font:700 2.7cqw/1 "Noto Sans Mono",Menlo,monospace;color:#38243f;cursor:pointer;box-shadow:inset 0 -.45cqw 0 rgba(56,36,63,.1),inset 0 .35cqw 0 rgba(255,255,255,.75);animation:drop .7s cubic-bezier(.3,1.5,.5,1) backwards;transition:background-color .35s}
+h1,h2,.num{font-family:"Bagel Fat One","Arial Rounded MT Bold",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,68px)}h2{font-size:clamp(28px,3.2vw,40px)}h3{margin:0;font-size:20px;font-weight:600}
+p{margin:0;max-width:68ch}.small{font-size:15px;color:#6b5570}
+header,section,footer{padding:52px max(5vw,16px)}.tint{background:#fbf8fa}
+.in{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.two{display:flex;flex-wrap:wrap;gap:36px 56px}.two>*{flex:1 1 420px;min-width:0}.two>div{display:flex;flex-direction:column;gap:16px}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px}nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.b{display:inline-flex;align-items:center;justify-content:center;font:600 16px Rubik,Arial,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:0;cursor:pointer;background:#38243f;color:#fff;text-decoration:none}
+.b:hover{background:#523a5a;color:#fff}.b.soft{background:#f3ebf0;color:#38243f}.b.soft:hover{background:#e9dde5}.b[aria-pressed=true]{background:#38243f;color:#fff}.b:disabled{opacity:.6;cursor:progress}
+:is(a,button):focus-visible{outline:3px solid #ad3556;outline-offset:3px}
+.best{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #38243f}
+.best>div{padding:16px 16px 4px 0}.best>div+div{padding-left:20px;border-left:1px solid #eee6eb}
+.best .num{font-size:clamp(44px,7vw,88px)}.best span{display:block;line-height:1.35}
+.scroll{overflow-x:auto}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:16px}
+.t th,.t td{padding:11px 10px;border-bottom:1px solid #eee6eb;text-align:right;font-weight:400;white-space:nowrap;background:#fff;transition:background-color .3s}
+.t thead th{padding:0;border-bottom:2px solid #38243f}.t thead button,.t thead span{display:block;width:100%;min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font:600 15px/44px Rubik,Arial,sans-serif;text-align:inherit;white-space:nowrap}.t thead button{cursor:pointer}.t thead button:hover{color:#ad3556}
+.t .l{text-align:left}.t .name{position:sticky;left:0;z-index:1;white-space:normal;min-width:172px}.t .name a{font-weight:600}.t .name small{display:block;font-size:14px;color:#6b5570;line-height:1.3}
+.t .size{font-weight:800;font-size:20px}.t .acc{font-weight:600;font-size:18px}.t tr.top>*{background:#fdf3f5}.t.plain td{white-space:normal}.tint .t :is(th,td){background:#fbf8fa}.swipe{display:none}
+.t .low{color:#6b5570}
+.heat{min-width:1060px;table-layout:fixed}.heat td{padding:0;border:0;text-align:center;height:38px}.heat td i{display:flex;align-items:center;justify-content:center;height:36px;margin:1px;border-radius:9px;font-style:normal;font-size:15px}.heat thead th{padding:0 2px 8px;font-size:13px;line-height:1.15;font-weight:600;text-align:center;vertical-align:bottom;white-space:normal}.heat .name{padding:0 10px 0 0;border:0;font-size:15px;width:190px}.heat .mean{font-weight:800;width:58px}
+.key{display:inline-block;width:120px;height:12px;border-radius:6px;background:linear-gradient(90deg,#fff,#efa9b8 55%,#dd7f95);box-shadow:inset 0 0 0 1px #eadfe6;vertical-align:-1px;margin:0 6px}
+.load{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:3px}
+dl{margin:0;border-top:2px solid #38243f}dl>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid #eee6eb}dt{font-weight:600}dd{margin:0;max-width:72ch}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+pre{margin:0;padding:22px;overflow:auto;max-height:430px;border-radius:20px;background:#fff;border:1px solid #eadfe6;font:700 13px/1.65 "Noto Sans Mono",Menlo,monospace}code{font:700 .88em "Noto Sans Mono",Menlo,monospace}
+.c{aspect-ratio:1;border:0;padding:0;border-radius:26%;font:700 2.7cqw/1 "Noto Sans Mono",Menlo,monospace;color:#38243f;cursor:pointer;box-shadow:inset 0 -.45cqw 0 rgba(56,36,63,.1),inset 0 .35cqw 0 rgba(255,255,255,.75);transition:background-color .35s}
 .c:hover,.c:focus-visible{animation:jig .55s;outline:2px solid #38243f;outline-offset:2px}
-.g{aspect-ratio:1;box-sizing:border-box;border-radius:26%;border:1.5px dashed #dccfd8;animation:gulp .6s ease-in backwards}
-@keyframes drop{from{opacity:0;transform:translateY(-90%) scale(.8,1.3)}}
+.g{aspect-ratio:1;border-radius:26%;border:1.5px dashed #dccfd8;animation:gulp .6s ease-in backwards}
 @keyframes jig{25%{transform:scale(1.22,.84)}50%{transform:scale(.9,1.16)}75%{transform:scale(1.07,.95)}}
 @keyframes gulp{0%{border-color:#efa9b8;background:#efa9b8}45%{border-color:#efa9b8;background:#efa9b8;transform:scale(1.25)}100%{transform:scale(.2)}}
-.bar{transition:height .7s cubic-bezier(.3,1.6,.5,1),background-color .3s}.o{transition:background-color .4s,border-color .4s}.q{transition:background-color .25s,transform .4s cubic-bezier(.3,1.8,.5,1)}
-@media (prefers-reduced-motion:reduce){.c,.g,.c:hover,.c:focus-visible{animation:none}.c,.bar,.o,.q{transition:none}}
-.b{font:600 16px Rubik,Arial,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:0;cursor:pointer;background:#38243f;color:#fff}
-.b:focus-visible,.s:focus-visible{outline:3px solid #ad3556;outline-offset:3px}
-.t{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;overflow:clip;font-variant-numeric:tabular-nums}
-.t th,.t td{padding:13px 12px;border-bottom:1px solid #eee6eb;text-align:right;font-weight:400}
-.t th:nth-child(-n+2),.t td:nth-child(2){text-align:left}.t thead th{font-weight:600;font-size:15px;border-bottom:2px solid #38243f}
+.bar{transition:height .7s cubic-bezier(.3,1.6,.5,1),background-color .3s}.o{transition:background-color .4s,border-color .4s}.q{aspect-ratio:1;border-radius:26%;transition:background-color .25s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.s{flex:1 1 54px;min-height:64px;padding:8px 2px;border:0;border-radius:18px;cursor:pointer;font:inherit;line-height:1.2}
+.k{display:inline-flex;align-items:center;gap:8px}.k i{width:20px;height:20px;border-radius:26%;flex:none}
+.pic{width:100%;aspect-ratio:1;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #eadfe6}
 .w{width:56px;height:56px;border-radius:12px;filter:invert(1);background:#000 url(t10k.png);background-size:5600px;image-rendering:pixelated}
 canvas{image-rendering:pixelated}
+@media(max-width:600px){header,section,footer{padding-block:38px}nav{gap:0 16px}nav a{font-size:15px}.b.soft[aria-pressed]{padding:0 14px}.row{gap:10px}.swipe{display:block}.t .name{min-width:132px;max-width:148px}.t.heat :is(th,td):not(.name){padding-inline:0}.heat .name{width:132px;min-width:0}.plain tr{display:grid;grid-template-columns:minmax(0,1fr) 62px 86px}.plain td:last-child{grid-column:1/-1;padding-top:0}.plain :is(th,td):not(:last-child){border-bottom:0}.plain thead th:last-child{display:none}.plain thead tr{border-bottom:2px solid #38243f}.t th,.t td{padding-inline:7px}.t thead button,.t thead span{padding-inline:7px}dl>div{grid-template-columns:minmax(0,1fr)}.best>div+div{padding-left:12px}.best>div{padding-right:8px}.best span{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.g,.c:hover,.c:focus-visible{animation:none}.c,.bar,.o,.q,.t td,.t th{transition:none}}
 </style>
 </head>
 <body>
-<noscript><p style="max-width: 60ch; margin: 40px auto; padding: 0 16px; font: 17px/1.55 sans-serif">This page needs JavaScript. The scores are also in the <a href="https://github.com/paperpaper886/mnist-byte-golf#scores">repository</a>.</p></noscript>
+<noscript><p style="margin:40px auto;padding:0 16px">This page needs JavaScript. The leaderboard is also in the <a href="https://github.com/paperpaper886/mnist-byte-golf-bench#leaderboard">repository</a>.</p></noscript>
 <div id="root"></div>
 <template id="page">
-<div style="font-family: Rubik, Arial, sans-serif; font-size: 17px; line-height: 1.55; color: #38243f; background: #ffffff; overflow-x: clip">
+<header style="padding-bottom: 20px"><div class="in">
+<div class="row" style="justify-content: space-between; gap: 18px 40px"><h1>MNIST byte golf bench</h1>
+<nav aria-label="Sections"><a href="#leaderboard">Leaderboard</a><a href="#external">External tests</a><a href="#rules">Rules</a><a href="#submit">Submit</a><a href="#inside">Look inside</a></nav></div>
+<p style="font-size: 19px">The smallest programs that read handwritten digits. Size counts the whole file, weights included, and every ranked score was rerun.</p>
+<div class="best" aria-label="Current records">
+<div><div class="num">128</div><span><strong>bytes at 95% or better</strong></span><span class="small">_Wolfino, Jelly, 96.66%</span></div>
+<div><div class="num">143</div><span><strong>bytes in Python</strong></span><span class="small">ajanraj25, PyLab, 95.31%</span></div>
+<div><div class="num">993</div><span><strong>bytes at 99% or better</strong></span><span class="small">Philleo-993, PyTorch, 99.25%</span></div>
+</div>
+</div></header>
 
-<header style="padding: 56px max(5vw, 16px) 64px">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-<h1 style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(46px, 6vw, 80px); line-height: 1; text-wrap: balance">{{ size }} bytes can read your handwriting</h1>
-<p style="margin: 0; font-size: 19px; max-width: 36ch">Each cube is one byte of a real program that names handwritten digits. At 128 bytes, half of it is code and half is everything it learned.</p>
-<p style="margin: 0; max-width: 40ch">Miles Cranmer started at 154 bytes on 27 December 2026. Eight hours later, 26 were gone.</p>
-<a href="#taste" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 50px; padding: 0 26px; border-radius: 25px; background: #38243f; color: #ffffff; font-weight: 600; text-decoration: none">Draw it a digit</a>
-</div>
-<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-<div style="container-type: inline-size; background: #fbf8fa; border-radius: 36px; box-shadow: inset 0 0 0 1px #eee6eb, 0 12px 0 #eee6eb">
-<div ref="{{ tray }}" style="padding: 3.4cqw; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.9cqw">
-<sc-for list="{{ cubes }}" as="c"><button class="c" aria-label="{{ c.label }}" onClick="{{ c.pick }}" onMouseEnter="{{ c.look }}" onFocus="{{ c.look }}" style="background: {{ c.bg }}; animation-delay: {{ c.wait }}">{{ c.glyph }}</button></sc-for>
-<sc-for list="{{ eaten }}" as="g"><span class="g" aria-hidden="true" style="animation-delay: {{ g.wait }}"></span></sc-for>
-</div>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px" role="group" aria-label="Record">
-<sc-for list="{{ steps }}" as="s"><button class="s" aria-pressed="{{ s.on }}" onClick="{{ s.go }}" style="flex: 1 1 54px; min-height: 64px; padding: 8px 2px; border: 0; border-radius: 18px; cursor: pointer; font-family: Rubik, Arial, sans-serif; line-height: 1.2; background: {{ s.bg }}; color: {{ s.ink }}"><strong style="display: block; font-size: 23px; font-weight: 800">{{ s.size }}</strong><span style="font-size: 14px">{{ s.when }}</span></button></sc-for>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start"><p style="flex: 1 1 340px; margin: 0; min-height: 80px"><strong>{{ who }}</strong> <span>{{ mix }}</span><br><span>{{ byte }}</span></p><button class="b" onClick="{{ replay }}" style="background: #f3ebf0; color: #38243f">Replay</button></div>
-</div>
-</div>
-</header>
+<section id="leaderboard" style="padding-top: 32px"><div class="in">
+<h2>Leaderboard</h2>
+<div class="row" style="justify-content: space-between"><div class="row" role="group" aria-label="Show"><sc-for list="{{ filters }}" as="f"><button class="b soft" aria-pressed="{{ f.on }}" onClick="{{ f.go }}">{{ f.name }}</button></sc-for></div>
+<div class="row"><span role="status" style="font-size: 15px">{{ status }}</span><button class="b" onClick="{{ rerun }}" disabled="{{ busy }}">Rerun the scores</button></div></div>
+<div class="load" aria-hidden="true"><sc-for list="{{ load }}" as="q"><span class="q" style="background: {{ q.bg }}; transform: {{ q.tf }}"></span></sc-for></div>
+<p class="small swipe">Swipe the table for the external tests, train, shifted, language and time.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Leaderboard table"><table class="t">
+<thead><tr><th scope="col" aria-sort="{{ by.rank }}"><button onClick="{{ sort.rank }}">Rank{{ mark.rank }}</button></th><th scope="col" class="l name"><span>Program</span></th><th scope="col" aria-sort="{{ by.bytes }}"><button onClick="{{ sort.bytes }}">Bytes{{ mark.bytes }}</button></th><th scope="col" aria-sort="{{ by.test }}"><button onClick="{{ sort.test }}">Test{{ mark.test }}</button></th><th scope="col" aria-sort="{{ by.qmnist }}"><button onClick="{{ sort.qmnist }}">QMNIST{{ mark.qmnist }}</button></th><th scope="col" aria-sort="{{ by.mnistc }}"><button onClick="{{ sort.mnistc }}">MNIST-C{{ mark.mnistc }}</button></th><th scope="col" aria-sort="{{ by.train }}"><button onClick="{{ sort.train }}">Train{{ mark.train }}</button></th><th scope="col" aria-sort="{{ by.shifted }}"><button onClick="{{ sort.shifted }}">Shifted{{ mark.shifted }}</button></th><th scope="col" class="l"><span>Language</span></th><th scope="col" aria-sort="{{ by.date }}"><button onClick="{{ sort.date }}">Posted, PST{{ mark.date }}</button></th><th scope="col"><span>Rerun here</span></th></tr></thead>
+<tbody><tr each="{{ rows }}" as="e" class="{{ e.cls }}"><td class="size">{{ e.rank }}</td><th scope="row" class="l name"><a href="{{ e.source }}">{{ e.name }}</a><small>{{ e.note }}</small></th><td class="size">{{ e.bytes }}</td><td class="acc">{{ e.te }}</td><td class="{{ e.under }}">{{ e.qm }}</td><td>{{ e.mc }}</td><td>{{ e.tr }}</td><td>{{ e.sh }}</td><td class="l">{{ e.language }}</td><td>{{ e.day }}</td><td>{{ e.live }}</td></tr></tbody>
+</table></div>
+<div class="two"><p class="small">Ranked by bytes, then by test accuracy, for programs that get at least 95% of the test images right. Chance alone moves Test by about 0.4 points either way, and QMNIST by about 0.2. Shifted moves each test image one pixel in four directions. Posted is the time of the post, or of the latest push for a repository.</p>
+<p class="small">The seven NumPy and PyLab entries that beat Cranmer’s original do so by 0.2 to 0.4 points on QMNIST (paired McNemar tests, every p at most 0.011). On the 10,000 test images alone, that gain is within chance. Results as <a href="results.json">JSON</a>, with a SHA-256 for each program.</p></div>
+</div></section>
 
-<section id="taste" style="background: #fbf8fa; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02">Watch it read</h2>
-<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
-<div style="flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="border-radius: 28px; overflow: hidden; border: 2px solid #38243f"><canvas ref="{{ pad }}" width="280" height="280" aria-label="Drawing pad" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="display: block; width: 100%; aspect-ratio: 1; background: #000000; filter: invert(1); touch-action: none; cursor: crosshair"></canvas></div>
-<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="b" onClick="{{ wipe }}" style="background: #f3ebf0; color: #38243f">Clear</button><button class="b" onClick="{{ hard }}" style="background: #38243f; color: #ffffff">Give it a hard one</button></div>
-<p style="margin: 0; font-size: 15px; color: #6b5570">{{ about }}</p>
-</div>
-<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 18px">
-<div style="display: flex; flex-direction: column; gap: 10px"><canvas ref="{{ c1 }}" width="280" height="280" aria-label="The digit, straightened" style="width: 100%; aspect-ratio: 1; border-radius: 18px; background: #ffffff; box-shadow: inset 0 0 0 1px #eadfe6, 0 0 0 1px #eadfe6"></canvas><p style="margin: 0; font-size: 15px; line-height: 1.4"><strong>Straighten.</strong> Slide each row until the slant is gone.</p></div>
-<div style="display: flex; flex-direction: column; gap: 10px"><canvas ref="{{ c2 }}" width="28" height="28" aria-label="The edges of the digit" style="width: 100%; aspect-ratio: 1; border-radius: 18px; background: #ffffff; box-shadow: inset 0 0 0 1px #eadfe6, 0 0 0 1px #eadfe6"></canvas><p style="margin: 0; font-size: 15px; line-height: 1.4"><strong>Find edges.</strong> Subtract neighbouring pixels.</p></div>
-<div style="display: flex; flex-direction: column; gap: 10px"><canvas ref="{{ c3 }}" width="8" height="8" aria-label="The 64 numbers" style="width: 100%; aspect-ratio: 1; border-radius: 18px; background: #ffffff; box-shadow: inset 0 0 0 1px #eadfe6, 0 0 0 1px #eadfe6"></canvas><p style="margin: 0; font-size: 15px; line-height: 1.4"><strong>Boil down.</strong> Sine waves turn the edges into 64 numbers.</p></div>
-<div style="display: flex; flex-direction: column; gap: 10px"><div style="aspect-ratio: 1; border-radius: 18px; background: #f5c4cf; display: flex; align-items: center; justify-content: center; container-type: inline-size"><span ref="{{ big }}" aria-live="polite" style="display: inline-block; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-size: 82cqw; line-height: 1">{{ answer }}</span></div><p style="margin: 0; font-size: 15px; line-height: 1.4"><strong>Answer.</strong> The digit with the highest score wins.</p></div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; height: 132px" role="img" aria-label="Score for each digit, 0 to 9">
-<sc-for list="{{ bars }}" as="b"><div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; text-align: center; font-weight: 600"><div class="bar" style="height: {{ b.h }}; background: {{ b.bg }}; border-radius: 9px 9px 4px 4px"></div><span>{{ b.d }}</span></div></sc-for>
-</div>
-</div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<h3 style="margin: 0; font-size: 20px; font-weight: 600">What the longer programs say</h3>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px">
-<sc-for list="{{ others }}" as="o"><div class="o" style="background: {{ o.bg }}; border: 1px solid {{ o.edge }}; border-radius: 18px; padding: 8px 16px; font-size: 15px; line-height: 1.25; display: flex; align-items: center; gap: 14px"><span style="font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-size: 40px; line-height: 1.1; min-width: 26px">{{ o.says }}</span><span>{{ o.name }}</span></div></sc-for>
-</div>
-<p style="margin: 0; font-size: 15px; color: #6b5570">Yellow agrees with the 128-byte program. White does not.</p>
-</div>
-</div>
-</section>
+<section id="external" style="padding-top: 12px"><div class="in">
+<h2>External tests</h2>
+<div class="two"><div><h3>QMNIST: 50,000 more digits</h3><p>These are the MNIST test digits that were never released, rebuilt from the same source. Only the Jelly programs and Philleo-993 stay above 95%.</p><p class="small">A drop here does not show that an entry was tuned on the test set. Classifiers fitted only on the training images also score 0.5 to 0.8 points lower on QMNIST.</p></div>
+<div><h3>MNIST-C: 15 kinds of damage</h3><p>The 10,000 test images with blur, noise, fog and other changes. Philleo-993 and the Jelly programs average 75% and 73%, with different weak spots. Fog breaks Philleo-993, and a digit moved off centre breaks the Jelly programs.</p><p class="small">Neither test changes the rank.</p></div></div>
+<p class="small" style="max-width: none">Percent right on each kind of damage. Darker cells have more mistakes, <span style="white-space: nowrap">from none<span class="key" aria-hidden="true"></span>to 80% or more.</span></p>
+<div class="scroll" tabindex="0" role="region" aria-label="MNIST-C results"><table class="t heat"><thead><tr><th scope="col" class="l name">Program</th><th each="{{ kinds }}" as="k" scope="col">{{ k.name }}</th><th scope="col" class="mean">Mean</th></tr></thead>
+<tbody><tr each="{{ heat }}" as="h"><th scope="row" class="l name">{{ h.name }}</th><td each="{{ h.cells }}" as="c"><i title="{{ c.tip }}" style="background: {{ c.bg }}">{{ c.v }}</i></td><td class="mean">{{ h.mean }}</td></tr></tbody></table></div>
+</div></section>
 
-<section style="background: #ffffff; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02">Scorecard</h2>
-<p style="margin: 0; max-width: 66ch">Every score was measured again for this page. Sizes count the whole file, imports and weights included, but not Python, NumPy or the Jelly interpreter.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center"><button class="b" onClick="{{ rerun }}" disabled="{{ busy }}">Rerun on 10,000 test images</button><span role="status" style="font-size: 15px">{{ status }}</span></div>
-<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(50, minmax(0, 1fr)); gap: 3px"><sc-for list="{{ load }}" as="q"><span class="q" style="aspect-ratio: 1; border-radius: 26%; background: {{ q.bg }}; transform: {{ q.tf }}"></span></sc-for></div>
-<div style="overflow-x: auto">
-<table class="t">
-<thead><tr><th scope="col" style="width: 25%">Program</th><th scope="col" style="width: 14%">Language</th><th scope="col" style="width: 10%">Bytes</th><th scope="col" style="width: 13%">Test</th><th scope="col" style="width: 12%">Train</th><th scope="col" style="width: 12%">Shifted</th><th scope="col" style="width: 14%">Right, rerun here</th></tr></thead>
+<section class="tint" id="claims"><div class="in">
+<h2>Waiting for a check</h2>
+<p>Results that people have posted but this page has not confirmed. They join the leaderboard once the code is public and has been rerun.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Unconfirmed results"><table class="t plain">
+<thead><tr><th scope="col" class="l"><span>Claim</span></th><th scope="col"><span>Bytes</span></th><th scope="col"><span>Accuracy</span></th><th scope="col" class="l" style="width: 52%"><span>What is missing</span></th></tr></thead>
 <tbody>
-<tr><th scope="row" style="background: #fdf3f5"><a href="https://x.com/_Wolfino/status/2137360517400588661" style="font-weight: 600">_Wolfino</a><span style="display: block; font-size: 14px; color: #6b5570">Same weights as the 130</span></th><td style="background: #fdf3f5">Jelly</td><td style="background: #fdf3f5"><strong style="font-size: 21px; font-weight: 800; color: #ad3556">128</strong></td><td style="background: #fdf3f5"><strong style="font-size: 19px">96.66%</strong></td><td style="background: #fdf3f5">96.77%</td><td style="background: #fdf3f5">94.43%</td><td style="background: #fdf3f5">{{ live.r0 }}</td></tr>
-<tr><th scope="row"><a href="https://x.com/SolsticeEm73365/status/2137352725448818863" style="font-weight: 600">SolsticeEm73365</a></th><td>Jelly</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">130</strong></td><td><strong style="font-size: 19px">96.66%</strong></td><td>96.77%</td><td>94.43%</td><td>{{ live.r1 }}</td></tr>
-<tr><th scope="row"><a href="https://x.com/ajanraj25/status/2137349217542668606" style="font-weight: 600">ajanraj25</a><span style="display: block; font-size: 14px; color: #6b5570">Same weights as its 147</span></th><td>PyLab</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">143</strong></td><td><strong style="font-size: 19px">95.31%</strong></td><td>94.50%</td><td>92.75%</td><td>{{ live.r2 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/ajanraj/mnist" style="font-weight: 600">ajanraj, printable</a><span style="display: block; font-size: 14px; color: #6b5570">Also posted by JanHlavsa_JH</span></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">147</strong></td><td><strong style="font-size: 19px">95.31%</strong></td><td>94.50%</td><td>92.75%</td><td>{{ live.r3 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/ajanraj/mnist" style="font-weight: 600">ajanraj, Mac search</a></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">147</strong></td><td><strong style="font-size: 19px">95.29%</strong></td><td>94.53%</td><td>93.00%</td><td>{{ live.r4 }}</td></tr>
-<tr><th scope="row"><a href="https://x.com/SolsticeEm73365/status/2137307196853739661" style="font-weight: 600">SolsticeEm73365</a></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">147</strong></td><td><strong style="font-size: 19px">95.26%</strong></td><td>94.48%</td><td>92.67%</td><td>{{ live.r5 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/arkeshbora1-hue/mnist-154-bytes" style="font-weight: 600">arkeshbora1-hue</a><span style="display: block; font-size: 14px; color: #6b5570">Under the 95% line</span></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">147</strong></td><td><strong style="font-size: 19px">94.15%</strong></td><td>93.80%</td><td>91.54%</td><td>{{ live.r6 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/ajanraj/mnist" style="font-weight: 600">ajanraj, add X</a></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">149</strong></td><td><strong style="font-size: 19px">95.30%</strong></td><td>94.51%</td><td>92.72%</td><td>{{ live.r7 }}</td></tr>
-<tr><th scope="row"><a href="https://x.com/MechovaVila/status/2137325525714759845" style="font-weight: 600">MechovaVila</a></th><td>PyLab</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">151</strong></td><td><strong style="font-size: 19px">95.24%</strong></td><td>94.65%</td><td>92.44%</td><td>{{ live.r8 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/ajanraj/mnist" style="font-weight: 600">ajanraj, control bytes</a><span style="display: block; font-size: 14px; color: #6b5570">Not printable text</span></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">153</strong></td><td><strong style="font-size: 19px">95.41%</strong></td><td>94.98%</td><td>92.89%</td><td>{{ live.r9 }}</td></tr>
-<tr><th scope="row"><a href="https://x.com/MilesCranmer/status/2137236204248764563" style="font-weight: 600">Miles Cranmer</a><span style="display: block; font-size: 14px; color: #6b5570">The original</span></th><td>NumPy</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">154</strong></td><td><strong style="font-size: 19px">95.11%</strong></td><td>94.55%</td><td>92.34%</td><td>{{ live.r10 }}</td></tr>
-<tr><th scope="row"><a href="https://github.com/jphilleo/mnist-golf-1000" style="font-weight: 600">Philleo-993</a><span style="display: block; font-size: 14px; color: #6b5570">Smallest here above 99%</span></th><td>PyTorch, gzip</td><td><strong style="font-size: 21px; font-weight: 800; color: #38243f">993</strong></td><td><strong style="font-size: 19px">99.25%</strong></td><td>99.33%</td><td>99.08%</td><td>no port</td></tr>
-</tbody>
-</table>
-</div>
-<p style="margin: 0; max-width: 78ch; font-size: 15px; color: #6b5570">Shifted: the test images moved one pixel up, down, left and right, averaged. The Jelly scores for train and shifted come from a JavaScript port that gives the same answer as the Jelly interpreter on all 10,000 test images.</p>
-</div>
-</section>
+<tr><th scope="row" class="l"><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a></th><td>89</td><td>95.28%</td><td class="l">The code. A <a href="https://x.com/SolsticeEm73365/status/2137429063362883833">later reply</a> says 88 bytes in Jelly.</td></tr>
+<tr><th scope="row" class="l"><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a></th><td>128</td><td>97.18%</td><td class="l">The code.</td></tr>
+<tr><th scope="row" class="l"><a href="https://x.com/pmarreck/status/2137345226050084890">pmarreck</a></th><td>153</td><td>not given</td><td class="l">A rerun. It is x86-64 machine code with no dependencies.</td></tr>
+<tr><th scope="row" class="l"><a href="https://github.com/lillycham/mnist-golf">lillycham</a></th><td>600</td><td>95.1%</td><td class="l">A rerun. The x86-64 code is public, with smaller versions down to 10 bytes at 20.9%.</td></tr>
+<tr><th scope="row" class="l"><a href="https://arxiv.org/abs/2609.21032">Park et al., arXiv</a></th><td>1,957</td><td>99.4%</td><td class="l">The program. The paper counts code and weights after gzip.</td></tr>
+</tbody></table></div>
+</div></section>
 
-<section style="background: #fbf8fa; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px 56px">
-<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; text-wrap: balance">Only the Jelly is measurably better</h2>
-<p style="margin: 0; max-width: 46ch">Bars show the 95% interval for each test score. Seven NumPy entries score above Cranmer’s original, but none by more than chance could explain (paired McNemar tests, every p above 0.1).</p>
-<p style="margin: 0; max-width: 46ch">The Jelly program gets 316 images right that the original misses, and loses 161.</p>
-</div>
-<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<sc-for list="{{ ranges }}" as="r"><div style="display: grid; grid-template-columns: minmax(126px, 0.45fr) minmax(0, 1fr) 58px; gap: 12px; align-items: center; min-height: 34px; font-size: 15px; line-height: 1.2"><span>{{ r.name }}</span><span style="position: relative; height: 26px; border-bottom: 1px solid #e6dbe2"><span class="grow" style="position: absolute; top: 7px; height: 12px; border-radius: 6px; left: {{ r.l }}; width: {{ r.w }}; background: {{ r.bg }}"></span><span style="position: absolute; top: 3px; width: 6px; height: 20px; margin-left: -3px; border-radius: 3px; left: {{ r.m }}; background: #38243f"></span></span><strong style="text-align: right">{{ r.test }}</strong></div></sc-for>
-<div style="display: grid; grid-template-columns: minmax(126px, 0.45fr) minmax(0, 1fr) 58px; gap: 12px; font-size: 14px"><span></span><span style="position: relative; height: 22px"><sc-for list="{{ ticks }}" as="k"><span style="position: absolute; transform: translateX(-50%); left: {{ k.l }}">{{ k.t }}</span></sc-for></span><span></span></div>
-</div>
-</div>
-</section>
+<section id="rules"><div class="in">
+<h2>Rules</h2>
+<dl>
+<div><dt>Task</dt><dd>Read one 28 × 28 MNIST image and give its digit. In Python the image is <code>X</code> and the answer goes in <code>p</code>. In Jelly the image is the argument and the digit is the output.</dd></div>
+<div><dt>Size</dt><dd>The length of the file in bytes, with no final newline. Imports and weights count. The language and its libraries (Python, NumPy, PyTorch, the Jelly interpreter) do not. Jelly is counted in its own one-byte code page.</dd></div>
+<div><dt>Score</dt><dd>Accuracy on the 10,000 MNIST test images. A ranked program needs 95%.</dd></div>
+<div><dt>External</dt><dd>QMNIST-50k and the 15 MNIST-C test sets are run on every ranked program. They are reported beside the score and do not change the rank.</dd></div>
+<div><dt>Training</dt><dd>Choose weights on the 60,000 training images only. A leaderboard cannot prove how weights were chosen. The ajanraj repository says its finalists were compared on the test set.</dd></div>
+<div><dt>Check</dt><dd>The code must be public. The original program is rerun on all the test images before it is ranked.</dd></div>
+<div><dt>Languages</dt><dd>Golf languages have one-byte names for common steps. Use the filters to compare Python with Python.</dd></div>
+</dl>
+</div></section>
 
-<section style="background: #ffffff; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02">86 digits nobody could swallow</h2>
-<p style="margin: 0; max-width: 66ch">Every program up to 154 bytes gets these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span>, a 993-byte network, reads 71 of them.</p>
-<div ref="{{ wallbox }}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 12px 8px">
-<sc-for list="{{ wall }}" as="d"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-size: 15px"><div class="w" style="background-position: {{ d.at }}"></div>{{ d.label }}</div></sc-for>
-</div>
-</div>
-</section>
-
-<section style="background: #ffffff; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 64px">
-<div style="display: flex; flex-direction: column; gap: 14px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: 36px; line-height: 1.05">Still in the fridge</h2>
-<p style="margin: 0">Claims that need code, or a rerun, before they can be ranked.</p>
-<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px">
-<li><a href="https://x.com/SolsticeEm73365/status/2137418730401599770">SolsticeEm73365</a>: 89 bytes at 95.28%, and 128 bytes at 97.18%. The post has no code. A <a href="https://x.com/SolsticeEm73365/status/2137429063362883833">later reply</a> says 88 bytes in Jelly.</li>
-<li><a href="https://x.com/pmarreck/status/2137345226050084890">pmarreck</a>: 153 bytes of x86-64 machine code with no dependencies. The post gives a download but no accuracy.</li>
-<li><a href="https://github.com/lillycham/mnist-golf">lillycham</a>: x86-64 machine code, from 10 bytes at 20.9% to 600 bytes at 95.1%. The code is public. We did not run it.</li>
-<li><a href="https://x.com/Alfredosint/status/2137357603495870944">Alfredosint</a>: 63 bytes at 82%, below the 95% line.</li>
-</ul>
-</div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: 36px; line-height: 1.05">House rules</h2>
-<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px">
-<li>The program finds one 28 × 28 image in X and leaves a digit in p. In Jelly, the image is the argument and the digit is the output.</li>
-<li>Size is the file’s length in bytes with no final newline. Jelly is counted in its own one-byte code page.</li>
-<li>To hold the record, a program needs at least 95% on the 10,000 test images and public code that someone else has run.</li>
-<li>Choose weights on the training images only. The scorecard cannot prove how weights were chosen. The ajanraj repository says its finalists were compared on the test set.</li>
-<li>A golf language has short built-in names for common steps, so compare Jelly with Jelly and NumPy with NumPy.</li>
-</ul>
-</div>
-</div>
-</section>
-
-<section style="background: #fbf8fa; padding: 64px max(5vw, 16px)">
-<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 32px 56px">
-<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
-<h2 class="up" style="margin: 0; font-family: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif; font-weight: 400; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02">Bring your own</h2>
-<p style="margin: 0; max-width: 44ch">Save this as bench.py and run it on your entry with 64-bit NumPy. It prints bytes, train, test and shifted scores.</p>
-<p style="margin: 0; max-width: 44ch">It executes the entry, so read other people’s files first.</p>
-<button class="b" onClick="{{ copy }}" style="background: #38243f; color: #ffffff">{{ copied }}</button>
-</div>
-<pre ref="{{ code }}" style="flex: 1 1 560px; min-width: 0; margin: 0; padding: 24px; box-sizing: border-box; overflow: auto; max-height: 440px; border-radius: 24px; background: #ffffff; border: 1px solid #eadfe6; color: #38243f; font: 700 13px/1.65 'Noto Sans Mono', Menlo, monospace"># python bench.py entry.py
+<section class="tint" id="submit"><div class="in two" style="flex-direction: row">
+<div><h2>Submit an entry</h2>
+<ol><li>Save the script here as <code>bench.py</code>. It needs 64-bit NumPy and downloads MNIST.</li><li>Run <code>python bench.py entry.py</code>. Add <code>--external</code> for QMNIST and MNIST-C, a 250 MB download. It runs the entry’s code, so read other people’s files first.</li><li>Open an issue with a link to the code and the output. For Jelly and other languages, post the code and the command that runs it.</li></ol>
+<div class="row"><a class="b" href="https://github.com/paperpaper886/mnist-byte-golf-bench/issues/new?template=entry.yml">Submit on GitHub</a><button class="b soft" onClick="{{ copy }}">{{ copied }}</button></div></div>
+<pre ref="{{ code }}" tabindex="0" style="flex: 1 1 560px; display: block"># python bench.py entry.py [--external]
 # entry.py finds one 28 x 28 uint8 image in X and leaves its digit in p.
-import gzip, sys, urllib.request
+# --external adds QMNIST and MNIST-C (200,000 images, a 250 MB download).
+import gzip, hashlib, io, sys, urllib.request, zipfile
 import numpy as np
 
 def get(name, skip):
@@ -205,18 +157,69 @@ test_x, test_y = get("t10k-images-idx3-ubyte", 16).reshape(-1, 28, 28), get("t10
 moves = [(0, 1), (0, -1), (1, 0), (-1, 0)]
 
 print("bytes  ", len(source))
+print("sha256 ", hashlib.sha256(source).hexdigest())
 print("train  ", score(train_x, train_y))
 print("test   ", score(test_x, test_y))
-print("shifted", score([shift(x, *m) for m in moves for x in test_x], np.tile(test_y, 4)))</pre>
-</div>
-</section>
+print("shifted", score([shift(x, *m) for m in moves for x in test_x], np.tile(test_y, 4)))
 
-<footer style="background: #fbf8fa; padding: 28px max(5vw, 16px); font-size: 15px"><p style="max-width: 1240px; margin: 0 auto">Unofficial, and not affiliated with any entrant. Measured on 28 December 2026 with NumPy 2.0.2, PyTorch 2.8.0 and the Jelly interpreter from GitHub. Programs belong to their authors, linked in the scorecard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0.</p></footer>
+if "--external" in sys.argv:
+    fetch = lambda url: urllib.request.urlopen(url).read()
+    qmnist = "https://raw.githubusercontent.com/facebookresearch/qmnist/master/qmnist-test-"
+    x = np.frombuffer(gzip.decompress(fetch(qmnist + "images-idx3-ubyte.gz")), np.uint8, offset=16).reshape(-1, 28, 28)
+    y = np.frombuffer(gzip.decompress(fetch(qmnist + "labels-idx2-int.gz")), "&gt;i4", offset=12).reshape(-1, 8)[:, 0]
+    print("qmnist ", score(x[10000:], y[10000:]))  # the first 10,000 are the MNIST test images
+    files = zipfile.ZipFile(io.BytesIO(fetch("https://zenodo.org/records/3239543/files/mnist_c.zip?download=1")))
+    names = sorted(n for n in files.namelist() if n.endswith("test_images.npy") and "identity" not in n)
+    x = np.concatenate([np.load(io.BytesIO(files.read(n)))[..., 0] for n in names])
+    print("mnist-c", score(x, np.tile(test_y, len(names))))</pre>
+</div></section>
+
+<section id="inside"><div class="in">
+<div class="two" style="align-items: center"><div style="flex: 1 1 320px">
+<h2>Look inside: {{ size }} bytes</h2>
+<p>Each cube is one byte of a record program. At 128 bytes, half of it is code and half is everything it learned.</p>
+<div class="row" style="gap: 8px 20px; font-size: 15px"><span class="k"><i style="background: #f9e4a6"></i>Code</span><span class="k"><i style="background: #efa9b8"></i>Weights, learned from the training images</span><span class="k"><i style="border: 1.5px dashed #b9a5b3"></i>Bytes saved since 154</span></div>
+<p style="min-height: 106px"><strong>{{ who }}</strong> <span>{{ mix }}</span><br><span>{{ byte }}</span></p>
+<div class="row"><button class="b soft" onClick="{{ replay }}">Replay the record</button></div></div>
+<div style="flex: 1 1 560px"><div style="container-type: inline-size; background: #fbf8fa; border-radius: 36px; box-shadow: inset 0 0 0 1px #eee6eb, 0 12px 0 #eee6eb"><div ref="{{ tray }}" style="padding: 3.4cqw; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.9cqw">
+<sc-for list="{{ cubes }}" as="c"><button class="c" aria-label="{{ c.label }}" onClick="{{ c.pick }}" onMouseEnter="{{ c.look }}" onFocus="{{ c.look }}" style="background: {{ c.bg }}">{{ c.glyph }}</button></sc-for>
+<sc-for list="{{ eaten }}" as="g"><span class="g" aria-hidden="true" style="animation-delay: {{ g.wait }}"></span></sc-for>
+</div></div>
+<div class="row" style="gap: 8px; margin-top: 8px" role="group" aria-label="Record"><sc-for list="{{ steps }}" as="s"><button class="s" aria-pressed="{{ s.on }}" onClick="{{ s.go }}" style="background: {{ s.bg }}; color: {{ s.ink }}"><strong style="display: block; font-size: 23px; font-weight: 800">{{ s.size }}</strong><span style="font-size: 14px">{{ s.when }}</span></button></sc-for></div><p class="small" style="margin-top: 10px">Record sizes in bytes, with the time each was posted on 27 December 2026, PST.</p></div></div>
+</div></section>
+
+<section class="tint" id="taste"><div class="in">
+<h2>Draw it a digit</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="border-radius: 28px; overflow: hidden; border: 2px solid #38243f"><canvas ref="{{ pad }}" width="280" height="280" aria-label="Drawing pad" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="display: block; width: 100%; aspect-ratio: 1; background: #000; filter: invert(1); touch-action: none; cursor: crosshair"></canvas></div>
+<div class="row"><button class="b soft" onClick="{{ wipe }}">Clear</button><button class="b" onClick="{{ hard }}">Give it a hard one</button></div>
+<p class="small">{{ about }}</p></div>
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 18px; font-size: 15px; line-height: 1.4">
+<div><canvas ref="{{ c1 }}" class="pic" width="280" height="280" aria-label="The digit, straightened"></canvas><p><strong>Straighten.</strong> Slide each row until the slant is gone.</p></div>
+<div><canvas ref="{{ c2 }}" class="pic" width="28" height="28" aria-label="The edges of the digit"></canvas><p><strong>Find edges.</strong> Subtract neighbouring pixels.</p></div>
+<div><canvas ref="{{ c3 }}" class="pic" width="8" height="8" aria-label="The 64 numbers"></canvas><p><strong>Boil down.</strong> Sine waves turn the edges into 64 numbers.</p></div>
+<div><div class="pic" style="background: #f5c4cf; display: flex; align-items: center; justify-content: center; container-type: inline-size; margin-bottom: 7px"><span ref="{{ big }}" class="num" aria-live="polite" style="display: inline-block; font-size: 82cqw; line-height: 1">{{ answer }}</span></div><p><strong>Answer.</strong> The digit with the highest score wins.</p></div>
 </div>
+<div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; height: 132px" role="img" aria-label="Score for each digit, 0 to 9"><sc-for list="{{ bars }}" as="b"><div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; text-align: center; font-weight: 600"><div class="bar" style="height: {{ b.h }}; background: {{ b.bg }}; border-radius: 9px 9px 4px 4px"></div><span>{{ b.d }}</span></div></sc-for></div>
+</div></div>
+<h3>What the longer programs say</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px"><sc-for list="{{ others }}" as="o"><div class="o" style="background: {{ o.bg }}; border: 1px solid {{ o.edge }}; border-radius: 18px; padding: 8px 16px; font-size: 15px; line-height: 1.25; display: flex; align-items: center; gap: 14px"><span class="num" style="font-size: 40px; line-height: 1.1; min-width: 26px">{{ o.says }}</span><span>{{ o.name }}</span></div></sc-for></div>
+<p class="small">Yellow agrees with the 128-byte program. White does not.</p>
+</div></section>
+
+<section id="missed"><div class="in">
+<h2>86 images every small program misses</h2>
+<p>All 11 programs up to 154 bytes get these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span> reads 71 of them.</p>
+<div ref="{{ wallbox }}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 12px 8px"><sc-for list="{{ wall }}" as="d"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-size: 15px"><div class="w" style="background-position: {{ d.at }}"></div>{{ d.label }}</div></sc-for></div>
+</div></section>
+
+<footer class="tint" style="padding-block: 28px; font-size: 15px"><div class="in"><p style="max-width: none">Unofficial, and not affiliated with any entrant. Measured on 28 December 2026 with NumPy 2.0.2, PyTorch 2.8.0 and the Jelly interpreter from GitHub. Programs belong to their authors, linked in the leaderboard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0. <a href="https://github.com/facebookresearch/qmnist">QMNIST</a> is by Chhavi Yadav and Léon Bottou, BSD licence. <a href="https://zenodo.org/records/3239543">MNIST-C</a> is by Norman Mu and Justin Gilmer, CC BY 4.0. <a href="https://github.com/paperpaper886/mnist-byte-golf-bench">Source and data</a></p></div></footer>
 </template>
-<script src="engine.js?v=2"></script>
-<script src="data.js?v=2"></script>
-<script src="render.js?v=2"></script>
+<script src="engine.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="render.js?v=4"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
@@ -224,8 +227,8 @@ class Component extends DCLogic {
     const S = window.sweet, G = window.golf, N = (k, o) => G.numpy(S.seeds[k], o || {}), J = G.jelly(S.idx);
     this.S = S; this.J = J;
     this.E = [['128 _Wolfino', 9666, J], ['130 SolsticeEm73365', 9666, J], ['143 ajanraj25', 9531, N('ajanraj143')], ['147 ajanraj, printable', 9531, N('ajan_printable')], ['147 ajanraj, Mac search', 9529, N('ajan_mac')], ['147 SolsticeEm73365', 9526, N('solstice147')], ['147 arkeshbora1-hue', 9415, N('arkesh147')], ['149 ajanraj, add X', 9530, N('ajan_add_x', { addX: 1 })], ['151 MechovaVila', 9524, N('mechova151')], ['153 ajanraj, control bytes', 9541, N('ajan_tiny', { from: 7, mod: 1, add: 488 })], ['154 Miles Cranmer', 9511, N('cranmer154')]];
-    this.who = [['Miles Cranmer, NumPy, 95.11%.', 'start'], ['SolsticeEm73365, NumPy, 95.26%.', '4.7 h'], ['ajanraj25, PyLab, 95.31%.', '7.5 h'], ['SolsticeEm73365, Jelly, 96.66%.', '7.7 h'], ['_Wolfino, Jelly, 96.66%.', '8.2 h']];
-    this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, status: 'Runs in your browser. Takes a few seconds.', busy: false, copied: 'Copy bench.py' };
+    this.who = [['Miles Cranmer, NumPy, 95.11%.', '09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '13:58'], ['ajanraj25, PyLab, 95.31%.', '16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '16:59'], ['_Wolfino, Jelly, 96.66%.', '17:30']];
+    this.state = { rec: 4, size: 128, cube: 82, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 7 seconds', busy: false, copied: 'Copy bench.py' };
     this.turn = 0; this.order = [1581, ...S.split]; this.set = {};
     for (const k of ['pad', 'c1', 'c2', 'c3', 'code', 'tray', 'big', 'wallbox']) this.set[k] = el => { if (el) this[k] = el; };
     this.down = e => { const g = this.ink(); if (this.given) { this.clear(); this.given = false; } this.on = true; try { this.pad.setPointerCapture(e.pointerId); } catch (_) {} this.last = this.spot(e); this.line(g, [this.last[0] + 0.1, this.last[1]]); };
@@ -239,12 +242,14 @@ class Component extends DCLogic {
     };
     this.rerun = () => this.race();
     this.replay = () => this.story();
+    this.sort = {}; for (const k of ['rank', 'bytes', 'test', 'qmnist', 'mnistc', 'train', 'shifted', 'date']) this.sort[k] = () => this.setState({ key: k, up: this.state.key === k ? !this.state.up : k === 'rank' || k === 'bytes' });
     this.copy = async () => { try { await navigator.clipboard.writeText(this.code.textContent); this.setState({ copied: 'Copied' }); } catch (_) { getSelection().selectAllChildren(this.code); this.setState({ copied: 'Selected, now copy' }); } };
   }
   ink() { return this.pad.getContext('2d', { willReadFrequently: true }); }
   clear() { const g = this.ink(); g.fillStyle = '#000'; g.fillRect(0, 0, 280, 280); }
   spot(e) { const r = this.pad.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 280 / r.height]; }
   line(g, p) { g.strokeStyle = '#fff'; g.lineWidth = 22; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...this.last); g.lineTo(...p); g.stroke(); this.last = p; }
+  pst(t) { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Los_Angeles' }).formatToParts(new Date(t)).map(x => [x.type, x.value])); return `${p.day} ${p.month} ${p.hour}:${p.minute}`; }
   calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   // ---- the tray: a wave spreads from one cube, and the record replays from 154 to 128
   wave(from, lift) {
@@ -313,31 +318,45 @@ class Component extends DCLogic {
         await new Promise(r => setTimeout(r));
       }
       const same = this.E.filter((e, k) => hit[k] === e[1]).length;
-      this.setState({ status: same + ' of 11 scores match the table. Took ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s.' });
+      this.setState({ status: same + ' of 11 match the table, in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' });
     } catch (e) { this.setState({ live: null, status: 'Could not run: ' + e.message }); }
     this.setState({ busy: false });
   }
   componentDidMount() {
-    this.clear(); this.hard(); this.story();
+    this.clear(); this.hard(); this.told = false;
     // headings, bars and the digit wall move as they come into view; everything is already visible without it
     this.eye = new IntersectionObserver(seen => seen.forEach(({ isIntersecting, target: el }) => {
       if (!isIntersecting) return; this.eye.unobserve(el); if (this.calm()) return;
-      if (el === this.wallbox) [...el.children].forEach((d, i) => d.animate([{ transform: 'scale(.4) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, delay: i * 14, fill: 'backwards', easing: 'ease-out' }));
+      if (el === this.tray) { if (!this.told) { this.told = true; this.story(); } }
+      else if (el === this.wallbox) [...el.children].forEach((d, i) => d.animate([{ transform: 'scale(.4) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, delay: i * 14, fill: 'backwards', easing: 'ease-out' }));
       else if (el.classList.contains('grow')) el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.15)', offset: 0.75 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
       else el.animate([{ transform: 'translateY(34px) scale(.97, 1.06)' }, { transform: 'translateY(-5px) scale(1.01, .98)', offset: 0.7 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
     }));
-    const root = this.tray.closest('header').parentNode; root.querySelectorAll('.up, .grow').forEach(el => this.eye.observe(el)); this.eye.observe(this.wallbox);
+    document.querySelectorAll('#root h2, #root .grow').forEach(el => this.eye.observe(el)); this.eye.observe(this.wallbox); this.eye.observe(this.tray);
     this.idle = setInterval(() => { const b = this.tray.getBoundingClientRect(); if (!document.hidden && b.bottom > 0 && b.top < innerHeight) this.wave(Math.random() * this.S.records[this.state.rec].length | 0, 0.45); }, 6500);
   }
   componentWillUnmount() { this.halt(); clearInterval(this.idle); this.eye.disconnect(); this.reading = this.count = null; }
   renderVals() {
     const s = this.state, S = this.S, R = S.records[s.rec], n = R.length, w = R.filter(b => b[2]).length, show = c => c === '\n' || c === '¶' ? '↵' : c === ' ' ? '␣' : c;
-    const cubes = R.map((b, i) => ({ glyph: show(b[0]), bg: b[2] ? '#efa9b8' : '#f9e4a6', wait: (i % 16 + (i >> 4) * 2) * 16 + 'ms', label: 'Byte ' + (i + 1) + ', ' + (b[2] ? 'weight' : 'code'), look: () => { if (this.state.cube !== i) this.setState({ cube: i }); }, pick: () => { this.setState({ cube: i }); this.wave(i, 1); } }));
+    const cubes = R.map((b, i) => ({ glyph: show(b[0]), bg: b[2] ? '#efa9b8' : '#f9e4a6', label: 'Byte ' + (i + 1) + ', ' + (b[2] ? 'weight' : 'code'), look: () => { if (this.state.cube !== i) this.setState({ cube: i }); }, pick: () => { this.setState({ cube: i }); this.wave(i, 1); } }));
     const at = Math.min(s.cube, n - 1), b = R[at], says = s.x ? this.E.map(e => e[2](s.x)) : null;
-    const lo = s.scores ? Math.min(...s.scores) : 0, hi = s.scores ? Math.max(...s.scores) : 1, X = v => 100 * (v - 93.4) / 3.8 + '%';
-    const live = {}; this.E.forEach((e, k) => { live['r' + k] = s.live ? s.live[k].toLocaleString('en') : 'not yet'; });
+    const lo = s.scores ? Math.min(...s.scores) : 0, hi = s.scores ? Math.max(...s.scores) : 1;
+    const pct = (n, of) => (100 * n / of).toFixed(2) + '%';
+    const shown = S.entries.map((e, k) => ({ ...e, k })).filter({ all: () => true, python: e => e.language !== 'Jelly', jelly: e => e.language === 'Jelly', best: e => e.test >= 9900 }[s.show]);
+    shown.filter(e => e.test >= 9500).sort((a, b) => a.bytes - b.bytes || b.test - a.test).forEach((e, i) => { e.rank = i + 1; });
+    const val = e => s.key === 'rank' ? e.rank ?? 1e9 : e[s.key], dir = s.up ? 1 : -1;
+    shown.sort((a, b) => (val(a) < val(b) ? -1 : val(a) > val(b) ? 1 : 0) * dir || a.bytes - b.bytes || b.test - a.test);
+    const rows = shown.map(e => {
+      const got = s.live && s.live[e.k];
+      return { ...e, rank: e.rank ?? '–', cls: e.rank === 1 ? 'top' : '', te: pct(e.test, 1e4), tr: pct(e.train, 6e4), sh: pct(e.shifted, 4e4), qm: pct(e.qmnist, 5e4), under: e.qmnist < 47500 ? 'low' : '', mc: pct(e.mnistc, 15e4),
+        day: this.pst(e.date), live: e.k > 10 ? 'no port' : !s.live ? '–' : got.toLocaleString('en') + (s.busy ? '' : got === e.test ? ' ✓' : ' ✗') };
+    });
+    const soft = w => { const k = Math.min(1, w / 0.8), [a, b, t] = k < 0.55 ? [[255, 255, 255], [239, 169, 184], k / 0.55] : [[239, 169, 184], [221, 127, 149], (k - 0.55) / 0.45]; return 'rgb(' + this.blend(a, b, t).map(Math.round) + ')'; };
+    const heat = S.entries.slice().sort((a, b) => a.bytes - b.bytes || b.test - a.test).map(e => ({ name: e.bytes + ' ' + e.name, mean: (e.mnistc / 1500).toFixed(1), cells: e.damage.map((n, i) => ({ v: Math.round(n / 100), bg: soft(1 - n / 1e4), tip: S.kinds[i] + ', ' + e.name + ': ' + n.toLocaleString('en') + ' of 10,000 right' })) }));
+    const by = {}, mark = {}; for (const k in this.sort) { by[k] = s.key !== k ? 'none' : s.up ? 'ascending' : 'descending'; mark[k] = s.key !== k ? '' : s.up ? ' ↑' : ' ↓'; }
     return {
-      ...this.set, down: this.down, move: this.move, up: this.up, wipe: this.wipe, hard: this.hard, rerun: this.rerun, copy: this.copy, live,
+      ...this.set, down: this.down, move: this.move, up: this.up, wipe: this.wipe, hard: this.hard, rerun: this.rerun, copy: this.copy, heat, kinds: S.kinds.map(name => ({ name: name === 'Brightness' ? 'Bright' : name })), rows, by, mark, sort: this.sort,
+      filters: [['all', 'All'], ['python', 'Python'], ['jelly', 'Jelly'], ['best', '99% and up']].map(f => ({ name: f[1], on: String(s.show === f[0]), go: () => this.setState({ show: f[0] }) })),
       replay: this.replay, size: s.size, load: Array.from({ length: 50 }, (_, i) => ({ bg: s.done >= (i + 1) * 200 ? '#efa9b8' : '#f3ebf0', tf: s.done >= (i + 1) * 200 ? 'none' : 'scale(.7)' })),
       cubes, eaten: Array.from({ length: 154 - n }, (_, i) => ({ wait: (i % 26) * 22 + 'ms' })), about: s.about, status: s.status, busy: s.busy, copied: s.copied,
       steps: this.who.map((q, i) => ({ size: S.records[i].length, when: q[1], on: i === s.rec, bg: i === s.rec ? '#38243f' : '#f3ebf0', ink: i === s.rec ? '#ffffff' : '#38243f', go: () => { this.halt(); this.go(i, 400); this.wave(0, 0.8); } })),
@@ -345,8 +364,6 @@ class Component extends DCLogic {
       byte: 'Byte ' + (at + 1) + ' is ' + show(b[0]) + ', value ' + b[1] + '. ' + (b[2] ? 'It unpacks into 10 weights, one for each digit.' : 'It is part of the code.'),
       answer: says ? says[0] : '?', bars: Array.from({ length: 10 }, (_, d) => ({ d, h: s.scores ? 4 + 96 * (s.scores[d] - lo) / (hi - lo) + 'px' : '4px', bg: says && d === says[0] ? '#efa9b8' : '#e6dbe2' })),
       others: this.E.slice(1).map((e, i) => { const y = says && says[i + 1] === says[0]; return { name: e[0], says: says ? says[i + 1] : '?', bg: y ? '#fbefc9' : '#ffffff', edge: y ? '#f0d88a' : '#eadfe6' }; }),
-      ranges: this.E.slice().sort((a, c) => c[1] - a[1]).map(e => { const q = e[1] / 1e4, z = 1.96, D = 1 + z * z / 1e4, c = (q + z * z / 2e4) / D, r = z * Math.sqrt(q * (1 - q) / 1e4 + z * z / 4e8) / D; return { name: e[0], test: (100 * q).toFixed(2) + '%', l: X(100 * (c - r)), w: 200 * 100 * r / 3.8 + '%', m: X(100 * q), bg: e[2] === this.J ? '#efa9b8' : '#d9ccd5' }; }),
-      ticks: [94, 95, 96, 97].map(v => ({ t: v + '%', l: X(v) })),
       wall: S.missed.map(m => ({ label: S.labels[m], at: -(m % 100) * 56 + 'px ' + -((m / 100) | 0) * 56 + 'px' }))
     };
   }
