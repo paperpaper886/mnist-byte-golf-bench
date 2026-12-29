@@ -6,7 +6,8 @@ body:
     id: code
     attributes:
       label: Link to the code
-      description: It must be public.
+      description: Link straight to the .py, .py.gz or .jelly file on GitHub. It is rerun automatically, and the scores appear below as a comment. Other languages are checked by hand.
+      placeholder: https://github.com/you/repository/blob/main/entry.py
     validations:
       required: true
   - type: input

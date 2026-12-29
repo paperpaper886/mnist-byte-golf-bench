@@ -1,0 +1,154 @@
+name: Check an entry
+
+# Reruns the program that a new issue links to and answers on the issue. A person decides what joins the leaderboard (publish.yml).
+on:
+  issues:
+    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of the issue
+        required: true
+        type: number
+      answer:
+        description: Write the result on the issue, not only in the log
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: entry-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+env:
+  NUMBER: ${{ github.event.issue.number || inputs.issue }}
+
+jobs:
+  fetch:
+    if: github.event_name == 'workflow_dispatch' || (contains(github.event.issue.body, '### Link to the code') && github.event.issue.state == 'open' && !contains(github.event.issue.labels.*.name, 'approved'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      kind: ${{ steps.fetch.outputs.kind }}
+      torch: ${{ steps.fetch.outputs.torch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" > issue.json
+          python3 auto/fetch.py issue.json entry
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: entry
+          path: entry
+
+  images:
+    needs: fetch
+    if: needs.fetch.outputs.kind != 'manual'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data
+          key: images-${{ hashFiles('auto/data.py') }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q numpy==2.0.2
+          /tmp/venv/bin/python auto/data.py data
+
+  # The only job that runs the entry. It has no token, and the container has no network and no labels.
+  run:
+    needs: [fetch, images]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sets:
+          - test
+          - qmnist
+          - train
+          - shifted
+          - c_brightness,c_canny_edges,c_dotted_line,c_fog,c_glass_blur
+          - c_impulse_noise,c_motion_blur,c_rotate,c_scale,c_shear
+          - c_shot_noise,c_spatter,c_stripe,c_translate,c_zigzag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data
+          key: images-${{ hashFiles('auto/data.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: entry
+          path: entry
+      - run: docker build -q -t entry --build-arg "TORCH=${{ needs.fetch.outputs.torch }}" auto
+      - env:
+          KIND: ${{ needs.fetch.outputs.kind }}
+          SETS: ${{ matrix.sets }}
+        run: |
+          mkdir answers && chmod 777 answers
+          timeout 50m docker run --rm --network none --read-only --tmpfs /tmp:size=512m --cap-drop ALL --security-opt no-new-privileges \
+            --user 65534:65534 --memory 12g --pids-limit 256 \
+            -v "$PWD/auto/answers.py:/answers.py:ro" -v "$PWD/entry/program:/program:ro" -v "$PWD/data/images:/images:ro" -v "$PWD/answers:/out" \
+            entry python /answers.py /program "$KIND" /images /out "$SETS"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answers-${{ strategy.job-index }}
+          path: answers
+          if-no-files-found: ignore
+
+  answer:
+    needs: [fetch, run]
+    if: always() && needs.fetch.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data
+          key: images-${{ hashFiles('auto/data.py') }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: entry
+          path: entry
+      - if: needs.fetch.outputs.kind != 'manual'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: answers-*
+          path: answers
+          merge-multiple: true
+      - run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q numpy==2.0.2
+          /tmp/venv/bin/python auto/report.py entry/meta.json answers data/labels results.json data.js comment.md
+          cat comment.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name == 'issues' || inputs.answer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file comment.md

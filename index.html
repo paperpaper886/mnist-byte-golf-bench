@@ -80,12 +80,10 @@ canvas{image-rendering:pixelated}
 <div class="hero"><div class="lead"><h1>MNIST byte golf bench</h1>
 <p>The smallest programs that read handwritten digits. Size counts the whole file, weights included, and every ranked score was rerun.</p>
 <div class="row"><a class="b" href="#submit">Submit a program</a><a class="b soft" href="#taste">Draw it a digit</a></div></div>
-<div class="show"><div class="reel" ref="{{ reel }}" role="img" aria-label="Random test images, each with the answer of the 48-byte program"><sc-for list="{{ feed }}" as="t"><div class="d" title="{{ t.tip }}"><i style="background-position: {{ t.at }}; opacity: {{ t.o }}"></i><b class="{{ t.cls }}">{{ t.says }}</b></div></sc-for></div>
-<div class="row tally"><div><strong>The 48-byte program<span class="wide">, live on random test images</span></strong><div class="row small"><span class="k"><i style="background: #f9e4a6"></i>{{ right }} right</span><span class="k"><i class="no" style="background: #efa9b8"></i>{{ wrong }} wrong</span></div></div><button class="b soft" onClick="{{ hold }}">{{ held }}</button></div></div></div>
+<div class="show"><div class="reel" ref="{{ reel }}" role="img" aria-label="Random test images, each with the answer of the {{ bestSize }}-byte program"><sc-for list="{{ feed }}" as="t"><div class="d" title="{{ t.tip }}"><i style="background-position: {{ t.at }}; opacity: {{ t.o }}"></i><b class="{{ t.cls }}">{{ t.says }}</b></div></sc-for></div>
+<div class="row tally"><div><strong>The {{ bestSize }}-byte program<span class="wide">, live on random test images</span></strong><div class="row small"><span class="k"><i style="background: #f9e4a6"></i>{{ right }} right</span><span class="k"><i class="no" style="background: #efa9b8"></i>{{ wrong }} wrong</span></div></div><button class="b soft" onClick="{{ hold }}">{{ held }}</button></div></div></div>
 <div class="best" role="group" aria-label="Current records">
-<div><div class="num">48</div><div><strong>bytes at 95% or better</strong><span class="small">csgbwk, λM, 95.35%</span></div></div>
-<div><div class="num">143</div><div><strong>bytes in Python</strong><span class="small">ajanraj25, PyLab, 95.31%</span></div></div>
-<div><div class="num">760</div><div><strong>bytes at 99% or better</strong><span class="small">SanderGi, PyTorch, 99.00%</span></div></div>
+<sc-for list="{{ best }}" as="r"><div><div class="num">{{ r.size }}</div><div><strong>{{ r.what }}</strong><span class="small">{{ r.who }}</span></div></div></sc-for>
 </div>
 </div></header>
 
@@ -105,8 +103,8 @@ canvas{image-rendering:pixelated}
 
 <section id="external" style="padding-top: 12px"><div class="in">
 <h2>External tests</h2>
-<div class="two"><div><h3>QMNIST: 50,000 more digits</h3><p>These are the MNIST test digits that were never released, rebuilt from the same source. Every program above 154 bytes stays above 95%, and so do the 48-byte program and five of the seven Jelly programs. The rest get 93.8% to 94.6%.</p><p class="small">A drop here does not settle whether an entry was tuned on the test set. Models fitted only on the training images also score lower on QMNIST, by 0.3 to 0.8 points depending on the model.</p></div>
-<div><h3>MNIST-C: 15 kinds of damage</h3><p>The 10,000 test images with blur, noise, fog and other changes. The networks of 1,361 to 2,905 bytes hold up best, with means of 84% to 88%. Fog and brighter images break the convolutional networks, large and small. A digit moved off centre breaks most programs. The convolutional networks cope, and so do the 48-byte program and the Windows app, which find the centre first.</p><p class="small">Neither test changes the rank.</p></div></div>
+<div class="two"><div><h3>QMNIST: 50,000 more digits</h3><p>These are the MNIST test digits that were never released, rebuilt from the same source. On 28 December, every program above 154 bytes stayed above 95%, and so did the 48-byte program and five of the seven Jelly programs. The rest got 93.8% to 94.6%.</p><p class="small">A drop here does not settle whether an entry was tuned on the test set. Models fitted only on the training images also score lower on QMNIST, by 0.3 to 0.8 points depending on the model.</p></div>
+<div><h3>MNIST-C: 15 kinds of damage</h3><p>The 10,000 test images with blur, noise, fog and other changes. On 28 December, the networks of 1,361 to 2,905 bytes held up best, with means of 84% to 88%. Fog and brighter images break the convolutional networks, large and small. A digit moved off centre breaks most programs. The convolutional networks cope, and so do the 48-byte program and the Windows app, which find the centre first.</p><p class="small">Neither test changes the rank.</p></div></div>
 <p class="small" style="max-width: none">Percent right on each kind of damage. Darker cells have more mistakes, <span style="white-space: nowrap">from none<span class="key" aria-hidden="true"></span>to 80% or more.</span></p>
 <div class="scroll" tabindex="0" role="region" aria-label="MNIST-C results"><table class="t heat"><thead><tr><th scope="col" class="l name">Program</th><th scope="col" class="by">Bytes</th><th each="{{ kinds }}" as="k" scope="col">{{ k.name }}</th><th scope="col" class="mean">Mean</th></tr></thead>
 <tbody><tr each="{{ heat }}" as="h"><th scope="row" class="l name"><a href="{{ h.source }}">{{ h.name }}</a></th><td class="by">{{ h.size }}</td><td each="{{ h.cells }}" as="c"><i title="{{ c.tip }}" style="background: {{ c.bg }}">{{ c.v }}</i></td><td class="mean">{{ h.mean }}</td></tr></tbody></table></div>
@@ -140,7 +138,7 @@ canvas{image-rendering:pixelated}
 
 <section class="tint" id="submit"><div class="in two" style="flex-direction: row">
 <div><h2>Submit an entry</h2>
-<ol><li>Save the script here as <code>bench.py</code>. It needs 64-bit NumPy and downloads MNIST.</li><li>Run <code>python bench.py entry.py</code>. Add <code>--external</code> for QMNIST and MNIST-C, a 250 MB download. It runs the entry’s code, so read other people’s files first.</li><li>Open an issue with a link to the code and the output. For Jelly and other languages, post the code and the command that runs it.</li></ol>
+<ol><li>Save the script here as <code>bench.py</code>. It needs 64-bit NumPy and downloads MNIST.</li><li>Run <code>python bench.py entry.py</code>. Add <code>--external</code> for QMNIST and MNIST-C, a 250 MB download. It runs the entry’s code, so read other people’s files first.</li><li>Open an issue with a link straight to the <code>.py</code>, <code>.py.gz</code> or <code>.jelly</code> file. It is rerun automatically, and the scores appear on the issue. A person then adds it. For other languages, add the command that runs it.</li></ol>
 <div class="row"><a class="b" href="https://github.com/paperpaper886/mnist-byte-golf-bench/issues/new?template=entry.yml">Submit on GitHub</a><button class="b soft" onClick="{{ copy }}">{{ copied }}</button></div></div>
 <pre ref="{{ code }}" tabindex="0" style="flex: 1 1 560px; display: block"># python bench.py entry.py [--external]
 # entry.py finds one 28 x 28 uint8 image in X and leaves its digit in p.
@@ -224,15 +222,15 @@ if "--external" in sys.argv:
 </div></section>
 
 <section id="missed"><div class="in">
-<h2>30 images every small program misses</h2>
-<p>All 25 programs up to 154 bytes get these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span> reads 23 of them.</p>
+<h2>{{ missed }} images every small program misses</h2>
+<p>All {{ small }} programs up to 154 bytes get these wrong. The number is the official label. <span style="white-space: nowrap">Philleo-993</span> reads {{ philleo }} of them.</p>
 <div ref="{{ wallbox }}" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 12px 8px"><sc-for list="{{ wall }}" as="d"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; font-size: 15px"><div class="w" style="background-position: {{ d.at }}"></div>{{ d.label }}</div></sc-for></div>
 </div></section>
 
 <footer class="tint" style="padding-block: 28px; font-size: 15px"><div class="in"><p style="max-width: none">Unofficial, and not affiliated with any entrant. Measured on 28 December 2026 with NumPy 2.0.2, PyTorch 2.8.0 and the Jelly and λM interpreters from GitHub. The x86 program ran in the Unicorn CPU emulator. Programs belong to their authors, linked in the leaderboard. MNIST is by Yann LeCun, Corinna Cortes and Christopher J.C. Burges, CC BY-SA 3.0. <a href="https://github.com/facebookresearch/qmnist">QMNIST</a> is by Chhavi Yadav and Léon Bottou, BSD licence. <a href="https://zenodo.org/records/3239543">MNIST-C</a> is by Norman Mu and Justin Gilmer, CC BY 4.0. <a href="https://github.com/paperpaper886/mnist-byte-golf-bench">Source and data</a></p></div></footer>
 </template>
 <script src="engine.js?v=6"></script>
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script src="render.js?v=6"></script>
 <script>
 class Component extends DCLogic {
@@ -242,7 +240,7 @@ class Component extends DCLogic {
     this.S = S;
     // one reader for each distinct program, so entries with the same weights are only run once
     const made = {}; this.E = S.entries.map(e => e.port && (made[JSON.stringify(e.port)] ??= e.port[0] === 'numpy' ? G.numpy(S.seeds[e.port[1]], e.port[2]) : G[e.port[0]](S.codes[e.port[1]], e.port[2])));
-    this.J = made['["jelly","wolfino128"]']; this.best = this.E[0];
+    this.J = made['["jelly","wolfino128"]']; this.best = this.E.find(Boolean); this.bestSize = S.entries[this.E.indexOf(this.best)].bytes;
     this.who = [['Miles Cranmer, NumPy, 95.11%.', '27 Dec 09:16'], ['SolsticeEm73365, NumPy, 95.26%.', '27 Dec 13:58'], ['ajanraj25, PyLab, 95.31%.', '27 Dec 16:45'], ['SolsticeEm73365, Jelly, 96.66%.', '27 Dec 16:59'], ['_Wolfino, Jelly, 96.66%.', '27 Dec 17:30'], ['ke_vgeniy, Jelly, 95.13%.', '28 Dec 01:21'], ['SanderGi, Jelly, 95.23%.', '28 Dec 02:45'], ['csgbwk, λM, 95.35%.', '28 Dec 13:28']];
     this.state = { rec: 7, size: 48, cube: 20, x: null, done: 0, about: 'Draw one digit, large.', live: null, show: 'all', key: 'rank', up: true, status: 'In your browser, about 25 seconds', busy: false, copied: 'Copy bench.py', feed: Array(matchMedia('(max-width: 600px)').matches ? 12 : 24).fill({}), right: 0, wrong: 0, still: this.calm() };
     this.hold = () => this.setState({ still: !this.state.still });
@@ -392,6 +390,8 @@ class Component extends DCLogic {
       filters: [['all', 'All'], ['python', 'Python'], ['jelly', 'Jelly'], ['best', '99% and up']].map(f => ({ name: f[1], on: String(s.show === f[0]), go: () => this.setState({ show: f[0] }) })),
       feed: s.feed.map(({ n, says, ok }) => ({ at: n === undefined ? '0 0' : n % 100 / 0.99 + '% ' + (n / 100 | 0) / 0.99 + '%', o: n === undefined ? 0 : 1, says: says ?? '', cls: ok === false ? 'no' : '', tip: says === undefined ? '' : 'Test image ' + n + ': read as ' + says + ', labelled ' + S.labels[n] })),
       right: s.right, wrong: s.wrong, hold: this.hold, held: s.still ? 'Play' : 'Pause',
+      best: [['bytes at 95% or better', e => e.test >= 9500], ['bytes in Python', e => e.test >= 9500 && ['NumPy', 'PyLab', 'PyTorch'].includes(e.language)], ['bytes at 99% or better', e => e.test >= 9900]].map(([what, fits]) => { const e = S.entries.filter(fits).sort((a, b) => a.bytes - b.bytes || b.test - a.test)[0]; return { what, size: e.bytes.toLocaleString('en'), who: [e.name.split(',')[0], e.language, pct(e.test, 1e4)].join(', ') }; }),
+      bestSize: this.bestSize, missed: S.missed.length, small: S.small, philleo: S.missed.filter(m => S.philleo.includes(m)).length,
       replay: this.replay, size: s.size, load: Array.from({ length: 50 }, (_, i) => ({ bg: s.done >= (i + 1) * 200 ? '#efa9b8' : '#f3ebf0', tf: s.done >= (i + 1) * 200 ? 'none' : 'scale(.7)' })),
       cubes, eaten: Array.from({ length: 154 - n }, (_, i) => ({ wait: (i % 26) * 22 + 'ms' })), about: s.about, status: s.status, busy: s.busy, copied: s.copied,
       steps: this.who.map((q, i) => ({ size: S.records[i].length, when: q[1], on: i === s.rec, bg: i === s.rec ? '#38243f' : '#f3ebf0', ink: i === s.rec ? '#ffffff' : '#38243f', go: () => { this.halt(); this.go(i, 400); this.wave(0, 0.8); } })),

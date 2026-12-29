@@ -75,7 +75,7 @@ python bench.py entry.py --external   # adds QMNIST and MNIST-C, a 250 MB downlo
 
 `entry.py` finds one 28 x 28 `uint8` image in `X` and leaves its digit in `p`. The script needs 64-bit NumPy. It downloads MNIST and prints the size, SHA-256, train, test and shifted accuracy. It executes the entry, so read other people's files first.
 
-Then [open an issue](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/new?template=entry.yml) with a link to the code and the output. `bench.py` does not run Jelly or other languages. For those, post the code and the command that runs it.
+Then [open an issue](https://github.com/paperpaper886/mnist-byte-golf-bench/issues/new?template=entry.yml) with a link straight to the `.py`, `.py.gz` or `.jelly` file. GitHub Actions reruns it on every image set and writes the scores on the issue. A person then adds it to the leaderboard. For other languages, add the command that runs it, and it is checked by hand.
 
 ## Files
 
@@ -86,6 +86,7 @@ Then [open an issue](https://github.com/paperpaper886/mnist-byte-golf-bench/issu
 - `results.json`: the leaderboard for other programs to read
 - `t10k.png`: the MNIST test images in one sheet, 100 per row
 - `bench.py`: the scoring script
+- `auto/`: the automatic check. `answers.py` runs an entry in a container that has no network and no labels, and `report.py` scores the answers. `publish.py` adds an entry once its issue has the label `approved`
 
 ## Credits
 
