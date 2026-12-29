@@ -138,23 +138,75 @@ const golf = (() => {
   };
 
   // ---- The 97% programs: a wider gradient, six sine waves, and a slant divided by a constant or by the ink
+  const pairs = a => a.slice(1).map((l, i) => l.map((v, k) => a[i][k] + v)), steps = l => l.slice(1).map((v, i) => v - l[i]);
+  const wide = (sums, B) => {            // rows already added in pairs: add columns in pairs, multiply gradients, sine features
+    const T = pairs(Array.from({ length: 28 }, (_, c) => sums.map(l => l[c])));
+    const gx = T.slice(1).map((l, i) => l.map((v, k) => v - T[i][k])); gx.push(T[26]);
+    const gy = T.map(steps);
+    const z = B.map(b => [mul(gx, gx), mul(gx, gy), mul(gy, gy)].map(m => B[0].map((_, r) => dot(m.map(l => l[r] ?? 0), b))));
+    const F = []; for (const o of z) for (const l of o) for (const b of B) F.push(dot(l, b));
+    return F;
+  };
+  let lastWide, keptWide;                // the 126 and 128-byte programs share their features
   const jellyWide = (idx, ink) => {
     const W = powers(idx), B = table(6, 28, 11), axis = Array.from({ length: 29 }, (_, i) => i - 14);
-    const pairs = a => a.slice(1).map((l, i) => l.map((v, k) => a[i][k] + v)), steps = l => l.slice(1).map((v, i) => v - l[i]);
     return X => {
       const rows = grid(X), total = ink ? ink * X.reduce((a, b) => a + b, 0) : 1e6;
       if (!total) return 0;
-      const skew = dot(rows.map(l => dot(l, axis)), axis), shifts = axis.map(a => Math.floor(skew * a / total));
-      const Y = rows.map((l, i) => { const s = ((shifts[i] % 28) + 28) % 28; return l.slice(s).concat(l.slice(0, s)); });
-      const sums = pairs(Y); sums.push(Y[27].map(v => v + shifts[28]));      // the 29th shift has no row, so Jelly adds it to the last one
-      const T = pairs(rows.map((_, c) => sums.map(l => l[c])));
-      const gx = T.slice(1).map((l, i) => l.map((v, k) => v - T[i][k])); gx.push(T[26]);
-      const gy = T.map(steps);
-      const z = B.map(b => [mul(gx, gx), mul(gx, gy), mul(gy, gy)].map(m => B[0].map((_, r) => dot(m.map(l => l[r] ?? 0), b))));
-      const F = []; for (const o of z) for (const l of o) for (const b of B) F.push(dot(l, b));
+      if (lastWide !== X) { lastWide = X; keptWide = {}; }
+      const features = () => {
+        const skew = dot(rows.map(l => dot(l, axis)), axis), shifts = axis.map(a => Math.floor(skew * a / total));
+        const Y = rows.map((l, i) => { const s = ((shifts[i] % 28) + 28) % 28; return l.slice(s).concat(l.slice(0, s)); });
+        const sums = pairs(Y); sums.push(Y[27].map(v => v + shifts[28]));      // the 29th shift has no row, so Jelly adds it to the last one
+        return wide(sums, B);
+      };
+      const F = keptWide[ink || 0] ??= features();
       return top(W.map(w => dot(w, F)));
     };
   };
-  return { numpy, jelly, jellySmall, jellyWide };
+
+  // ---- The 88-byte program: the same without the slant, and five sine waves
+  const jellyPlain = idx => {
+    const W = powers(idx), B = table(5, 28, 11);
+    return X => { const F = wide(pairs(grid(X)), B); return top(W.map(w => dot(w, F))); };
+  };
+
+  // ---- The 48-byte program: the features are built into the \u03bbM interpreter, which works in 32-bit floats
+  const lambdaM = idx => {
+    const f = Math.fround, { sqrt, abs, min, max } = Math, r2 = f(sqrt(2)), step = f(0.7);
+    const W = Array.from({ length: 10 }, (_, k) => idx.map(v => Number(BigInt.asIntN(64, BigInt(v) ** BigInt(11 + k)))));
+    const cells = Array.from({ length: 13 }, (_, j) => [f((2 * j % 5 - 2) * step), f((((2 * j / 5) | 0) - 2) * step)]);
+    return X => {
+      let mass = 0, mx = 0, my = 0, xx = 0, xy = 0, yy = 0;
+      for (let i = 0; i < 784; i++) {
+        const x = i % 28, y = (i / 28) | 0, v = X[i];
+        mass = f(mass + v); mx = f(mx + v * x); my = f(my + v * y); xx = f(xx + v * x * x); xy = f(xy + v * x * y); yy = f(yy + v * y * y);
+      }
+      mass = max(mass, 1);
+      const cx = f(mx / mass), cy = f(my / mass), vy = max(f(f(yy / mass) - f(cy * cy)), 1), slope = f(f(f(xy / mass) - f(cx * cy)) / vy);
+      const sx = f(sqrt(max(f(f(f(xx / mass) - f(cx * cx)) - f(f(slope * slope) * vy)), 5))), sy = f(sqrt(vy)), H = new Float32Array(52);
+      for (let y = 1; y < 27; y++) for (let x = 1; x < 27; x++) {
+        const i = y * 28 + x, dx = X[i + 1] - X[i - 1], dy = X[i + 28] - X[i - 28]; if (!dx && !dy) continue;
+        const gx = f(dx * sx), gy = f(f(dy + f(slope * dx)) * sy), d = f(abs(gx) - abs(gy)), slant = f(min(abs(gx), abs(gy)) * r2), at = f(gx * gy) > 0 ? 1 : 3;
+        const v = f(y - cy), u = f(f(f(x - cx) - f(slope * v)) / sx), q = f(v / sy);
+        for (let j = 0; j < 13; j++) {
+          const w = f(max(f(1 - abs(f(u - cells[j][0]))), 0) * max(f(1 - abs(f(q - cells[j][1]))), 0)); if (!w) continue;
+          H[j * 4 + (d > 0 ? 0 : 2)] += f(w * abs(d)); H[j * 4 + at] += f(w * slant);
+        }
+      }
+      let norm = 0; for (const h of H) norm = f(norm + h);
+      norm = max(f(sqrt(norm)), f(1e-4));
+      const F = [];
+      for (let j = 0; j < 13; j++) {
+        const h = Array.from(H.slice(j * 4, j * 4 + 4), v => f(f(sqrt(v)) / norm)), sum = f(f(f(h[0] + h[1]) + h[2]) + h[3]), [a, b, c, d] = h.map(v => f(v - f(0.1875 * sum)));
+        if (j === 0 || j === 2 || j === 6 || j === 10 || j === 12) F.push(f(f(f(f(a - b) + c) - d) * 0.5), f(f(f(f(a + b) - c) - d) * 0.5), f(f(f(f(a - b) - c) + d) * 0.5));
+        else F.push(a, b, c, d);
+      }
+      let best = 0, low = Infinity;
+      W.forEach((w, k) => { let s = 0; for (let i = 0; i < 47; i++) s += w[i] * F[i]; if (s < low) { low = s; best = k; } });
+      return best;
+    };
+  };
+  return { numpy, jelly, jellySmall, jellyWide, jellyPlain, lambdaM };
 })();
 if (typeof module !== 'undefined') module.exports = golf;
